@@ -72,6 +72,7 @@ OLLAMA_TIMEOUT_S = 600          # first call loads the model (about a minute); o
 LOCAL_CONF_CAP = {"place": 0.75, "city": 0.4, "province": 0.15}   # a grounded landmark > a city centre > a province
 LOCAL_RADIUS_KM = {"city": 8.0, "province": 150.0}
 ALT_FACTOR = 0.5                 # the model's 2nd and 3rd guesses
+ALT_CITY_CAP = 0.2               # a 2nd/3rd guess that is only a city
 
 LOCAL_SCHEMA = {
     "type": "object",
@@ -192,6 +193,28 @@ def _province_point(prov):
     return None
 
 
+def _is_area_name(place):
+    from ..common.pk_gazetteer_data import get_gazetteer
+    words = [w for w in place.replace(",", " ").split() if w.lower() not in ("city", "district", "capital", "territory")]
+    for q in {place, " ".join(words)}:
+        for e, s in get_gazetteer().lookup(q, top_k=1, fuzzy_threshold=0.92):
+            if e.entity_type in ("CITY", "PROVINCE") and s >= 0.92:
+                return True
+    return False
+
+
+def _famous_landmark(place):
+    """The gazetteer's hand-checked landmarks (Faisal Mosque, Minar-e-Pakistan, Mazar-e-Quaid ...), matched on the whole
+    name."""
+    from rapidfuzz import fuzz
+    from ..common.pk_gazetteer_data import get_gazetteer
+    for e, _s in get_gazetteer().lookup(place, entity_type="LANDMARK", top_k=1, fuzzy_threshold=0.9):
+        names = (e.canonical_name,) + tuple(getattr(e, "alt_names", ()) or ())
+        if max(fuzz.ratio(place.lower(), n.lower()) for n in names) >= 90:
+            return {"name": e.canonical_name, "lat": e.lat, "lon": e.lon, "radius_km": 0.3, "confidence": 0.95}
+    return None
+
+
 def ground(raw):
     """Turns the model's answer into located candidates. Each named place is searched in the offline OSM index with the
     same guards as a sign read by OCR (landmark_search.search), near the city the model named; the model's own
@@ -211,7 +234,12 @@ def ground(raw):
         city_pt = _city_point(c.get("city"))
         place = (c.get("place") or "").strip()
         hit = None
-        if place:
+        if place and _is_area_name(place):
+            place = ""                    # "Multan" / "Islamabad Capital Territory" is a city or province, not a building
+        famous = _famous_landmark(place) if place else None
+        if famous:
+            hit = famous                  # "Faisal Mosque" is the curated landmark, not OSM's "Faisal Colony Mosque"
+        elif place:
             ctx = [(c.get("city"), *city_pt)] if city_pt else []
             det = [{"text": place, "confidence": 0.95, "bbox": [0, 0, 100, 10]}]
             try:
@@ -236,7 +264,8 @@ def ground(raw):
             out.append({"place": place or c.get("city", ""), "city": c.get("city", ""),
                         "province": c.get("province", ""), "country": "Pakistan", "lat": city_pt[0],
                         "lon": city_pt[1], "radius_km": LOCAL_RADIUS_KM["city"], "level": "city",
-                        "confidence": min(LOCAL_CONF_CAP["city"], conf), "model_place": place})
+                        "confidence": min(LOCAL_CONF_CAP["city"] if rank == 0 else ALT_CITY_CAP, conf),
+                        "model_place": place})
         else:
             pp = _province_point(c.get("province"))
             if pp:
@@ -244,7 +273,11 @@ def ground(raw):
                             "province": c.get("province", ""), "country": "Pakistan", "lat": pp[0], "lon": pp[1],
                             "radius_km": LOCAL_RADIUS_KM["province"], "level": "province",
                             "confidence": min(LOCAL_CONF_CAP["province"], conf), "model_place": place})
-    return out
+    kept = []                     # the same spot named twice ("Attock City", then "Attock") counts once
+    for c in out:
+        if not any(haversine_km(c["lat"], c["lon"], k["lat"], k["lon"]) < 2.0 for k in kept):
+            kept.append(c)
+    return kept
 
 
 def locate_local(image_bgr):
