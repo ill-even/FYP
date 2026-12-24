@@ -1,0 +1,80 @@
+INPUT: Dresden Image Database (subset of N images from K known cameras)
+
+FOR each image I in subset:
+    real_image = I                                  # ground truth: real camera, known ID
+    
+    FOR strength in [0.3, 0.5, 0.7]:                 # 3 denoising levels
+        ai_image = StableDiffusion_img2img(
+                        input_image = real_image,
+                        prompt = "",                  # empty/neutral prompt to avoid content drift
+                        denoising_strength = strength)
+        SAVE ai_image, label = "AI_PROCESSED", source_camera = I.camera_id, strength = strength
+
+    SAVE real_image, label = "REAL_CAMERA", source_camera = I.camera_id
+
+END FOR
+
+OUTPUT: Dataset D = { (image, label, source_camera, strength) }
+        # label is binary: REAL_CAMERA or AI_PROCESSED
+
+FUNCTION extract_residual(image):
+    denoised = WaveletDenoise(image)        # standard PRNU denoising filter
+    residual = image - denoised
+    RETURN residual
+FOR each (image, label, ...) in D:
+    residual = extract_residual(image)
+    SAVE residual alongside label
+END FOR
+
+FUNCTION extract_features(residual):
+    # Feature group A: Frequency profile
+    spectrum = 2D_FFT(residual)
+    freq_bands = SplitIntoRadialBands(spectrum, num_bands = 8)
+                  # e.g., band 1 = lowest frequencies, band 8 = highest
+    band_energies = [Energy(band) for band in freq_bands]
+
+    # Feature group B: Inter-channel correlation
+    R_channel_residual, G_channel_residual, B_channel_residual = SplitChannels(residual)
+    corr_RG = NormalizedCrossCorrelation(R_channel_residual, G_channel_residual)
+    corr_GB = NormalizedCrossCorrelation(G_channel_residual, B_channel_residual)
+    corr_RB = NormalizedCrossCorrelation(R_channel_residual, B_channel_residual)
+    feature_vector = CONCAT(band_energies, corr_RG, corr_GB, corr_RB)
+
+    RETURN feature_vector     # total length = 8 + 3 = 11 numbers per image
+FOR each residual in dataset:
+    feature_vector = extract_features(residual)
+    SAVE feature_vector alongside label
+END FOR
+
+SPLIT dataset D into:
+    TRAIN (70%) — stratified by source_camera (so no camera appears in both train and test)
+    TEST  (30%)
+model = RandomForestClassifier(n_estimators = 100)
+model.fit(TRAIN.feature_vectors, TRAIN.labels)
+predictions = model.predict(TEST.feature_vectors)
+accuracy, precision, recall, F1 = Evaluate(predictions, TEST.labels)
+# Additional breakdown — report this separately:
+FOR strength in [0.3, 0.5, 0.7]:
+    accuracy_at_strength = Evaluate(model on TEST samples where strength == strength)
+    PRINT accuracy_at_strength
+END FOR
+
+FUNCTION analyze_image(image, fingerprint_database):
+    residual = extract_residual(image)
+    PCE_score, matched_camera = PCE_test(residual, fingerprint_database)
+
+    features = extract_features(residual)
+    PAD_verdict = model.predict(features)        # "REAL_CAMERA" or "AI_PROCESSED"
+    PAD_confidence = model.predict_proba(features)
+    IF PCE_score > threshold AND PAD_verdict == "REAL_CAMERA":
+        RETURN "High confidence: image likely from " + matched_camera
+    IF PCE_score > threshold AND PAD_verdict == "AI_PROCESSED":
+        RETURN "CAUTION: fingerprint matches " + matched_camera + 
+               " but pattern shows AI-processing signatures. 
+               Possible false attribution — flag for manual review."
+    IF PCE_score <= threshold AND PAD_verdict == "AI_PROCESSED":
+        RETURN "No camera match; pattern consistent with AI-generated/processed content."
+    IF PCE_score <= threshold AND PAD_verdict == "REAL_CAMERA":
+        RETURN "No camera match, but pattern is camera-like — 
+               possibly an unknown/uncatalogued camera."
+END FUNCTION

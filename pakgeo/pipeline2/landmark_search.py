@@ -1,0 +1,333 @@
+"""Resolves OCR'd sign text to named places from OpenStreetMap ("KARACHI EXPO CENTER" -> the venue,
+not just "Karachi").
+
+Sources:
+  * offline: data/pk_osm_pois.parquet (173k named venues/shops/mosques/schools/roads/neighbourhoods,
+    built by tools/build_osm_poi_index.py)
+  * online (optional): Photon (photon.komoot.io), same OSM data, fresher, restricted to Pakistan
+
+Matching rules, to keep "EXPO" from matching every "Expo Store":
+  * a phrase needs at least one distinctive word (not a city name, not a generic word like "center",
+    "road", "store");
+  * names are compared with the city words removed, so "EXPO CENTER" matches "Lahore Expo Centre"
+    and "Karachi Expo Center" equally -- and the city read elsewhere on the sign (or the chosen search
+    area) breaks the tie;
+  * shops/offices count less than venues and landmarks, and a phrase that matches many places gets
+    proportionally less confidence each.
+"""
+from __future__ import annotations
+
+import os
+import re
+import threading
+from collections import defaultdict
+
+from ..common.geo import haversine_km
+
+PAKISTAN_BBOX = "60.5,23.5,77.5,37.2"
+PHOTON_URL = "https://photon.komoot.io/api/"
+USER_AGENT = "PAKGEO-GapX3/1.0 (final-year-project forensic geolocation)"
+MIN_SCORE = 0.86
+MINOR_KEYS = {"shop", "office", "craft"}   # place types a single-word sign may not match
+NAME_COVERAGE_MIN = 0.5       # at least half of the place's own name words must be on the sign
+CONTEXT_RADIUS_KM = 35.0
+OUTSIDE_CONTEXT_FACTOR = 0.3
+MAX_MATCHES_PER_PHRASE = 6
+SINGLE_WORD_MIN_CONF = 0.9
+SAME_PLACE_KM = 2.0
+
+_SYNONYMS = {"centre": "center", "masjid": "mosque", "bazar": "bazaar", "rd": "road", "st": "street",
+             "hosp": "hospital", "univ": "university", "intl": "international", "int'l": "international"}
+GENERIC = {
+    "center", "road", "street", "avenue", "chowk", "mosque", "school", "college", "hospital", "clinic", "market",
+    "bazaar", "plaza", "mall", "hotel", "restaurant", "cafe", "store", "shop", "office", "house", "building",
+    "tower", "park", "city", "town", "block", "phase", "sector", "colony", "society", "new", "old", "main",
+    "the", "of", "and", "pvt", "ltd", "limited", "company", "co", "international", "national", "pakistan",
+    "government", "govt", "public", "private", "station", "general", "traders", "trading", "enterprises",
+    "events", "event", "booking", "visitor", "guide", "information", "welcome", "entry", "exit", "gate",
+    "open", "closed", "sale", "offer", "no", "parking", "toilet", "way", "here", "kiosk", "kisk", "&",
+    "boulevard", "lane", "drive", "highway", "expressway", "bypass", "link", "service", "east", "west", "north", "south",
+    "police", "traffic", "stop", "danger", "caution", "slow", "speed", "limit", "school", "zone", "keep", "left", "right",
+    "sports", "mobile", "photo", "studio", "medical", "store", "general", "electronics", "tailor", "bakery", "sweets",
+    "getty", "images", "shutterstock", "alamy", "stock", "credit",
+    "property", "properties", "estate", "real", "website", "web", "online", "www", "com", "pk", "net", "call",
+    "contact", "best", "top", "your", "our", "for", "all", "free", "deal", "deals", "number", "one",
+    "xinhua", "reuters", "afp", "epa", "anadolu", "istock", "dreamstime", "depositphotos", "123rf", "pixabay",
+    "unsplash", "wikimedia", "commons", "flickr", "watermark", "copyright",
+    # province names and their old spellings say which province, not which place ("SIND" matched a club)
+    "sindh", "sind", "punjab", "panjab", "balochistan", "baluchistan", "khyber", "pakhtunkhwa", "kpk", "nwfp",
+    "kashmir", "azad", "ajk", "gilgit", "baltistan", "islamabad", "capital", "territory",
+}
+SIGN_NOISE = {"campus", "branch", "pharmacy", "road", "near", "opposite", "opp"}   # say what a sign is, not where
+PERSON_WORDS = {"khan", "shah", "ali", "muhammad", "mohammad", "mohd", "ahmed", "ahmad", "hussain", "husain", "hassan",
+                "malik", "sheikh", "shaikh", "syed", "mirza", "chaudhry", "chaudhary", "butt", "baig", "qureshi", "siddiqui",
+                "abbasi", "khattak", "jan", "din", "ullah", "rehman", "rahman"}
+COMMON_WORD_PLACES = 20       # a word in this many place names does not identify one place unless the whole name matches
+PHOTO_CREDIT = re.compile(r"^[^\d]*\(?\b(19|20)\d\d\b\)?\s*$|©")      # 'IMRAN SHAH (2016)': a watermark, not a sign
+_MAJOR = {"amenity", "tourism", "historic", "leisure", "railway", "aeroway", "public_transport", "landuse",
+          "natural", "place", "waterway", "healthcare"}
+_MINOR_AMENITY = {"restaurant", "cafe", "fast_food", "fuel", "atm", "pharmacy", "bank", "parking", "toilets"}
+
+_index = None
+_index_lock = threading.Lock()
+
+
+def _norm_tokens(text):
+    text = re.sub(r"[^\w\s&']", " ", (text or "").lower())
+    return [_SYNONYMS.get(t, t) for t in text.split() if t]
+
+
+def _city_words():
+    from ..common.pk_gazetteer_data import get_gazetteer
+    words = set()
+    for e in get_gazetteer().entries:
+        if e.entity_type in ("CITY", "PROVINCE"):
+            words.update(_norm_tokens(e.canonical_name))
+    return words - {"city", "town", "center", "new", "old", "the", "of"}   # place-type words stay in the name
+
+
+class _Index:
+    def __init__(self, path):
+        import pandas as pd
+        df = pd.read_parquet(path)
+        self.rows = df.to_dict("records")
+        self.city_words = _city_words()
+        self.by_token = defaultdict(list)
+        self.core, self.distinct = [], []
+        for i, r in enumerate(self.rows):
+            names = {n for n in (r["name"], r.get("name_local")) if isinstance(n, str)}
+            cores, distinct = set(), []
+            for n in names:
+                toks = [t for t in _norm_tokens(n) if t not in self.city_words]
+                cores.add(" ".join(toks))
+                d = frozenset(_distinctive(toks, self.city_words))
+                distinct.append(d)
+                for t in d:
+                    self.by_token[t].append(i)
+            self.core.append(cores)
+            self.distinct.append(distinct)
+
+
+def _get_index(data_dir=None):
+    global _index
+    with _index_lock:
+        if _index is None:
+            here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            for d in filter(None, (data_dir, os.environ.get("PAKGEO_DATA_DIR"), os.path.join(here, "data"))):
+                p = os.path.join(d, "pk_osm_pois.parquet")
+                if os.path.isfile(p):
+                    _index = _Index(p)
+                    break
+            else:
+                _index = False
+    return _index or None
+
+
+def build_phrases(detections):
+    """Each OCR detection, plus detections on the same text line joined left-to-right (signs often come
+    back as fragments). Returns [(phrase, confidence)]."""
+    out = {}
+    for d in detections:
+        out.setdefault(d["text"].strip(), d["confidence"])
+    lines = []
+    for d in sorted(detections, key=lambda d: (d["bbox"][1] + d["bbox"][3]) / 2):
+        cy, hgt = (d["bbox"][1] + d["bbox"][3]) / 2, max(1.0, d["bbox"][3] - d["bbox"][1])
+        for line in lines:
+            if abs(line["cy"] - cy) < 0.5 * max(hgt, line["h"]):
+                line["dets"].append(d)
+                break
+        else:
+            lines.append({"cy": cy, "h": hgt, "dets": [d]})
+    for line in lines:
+        if len(line["dets"]) > 1:
+            dets = sorted(line["dets"], key=lambda d: d["bbox"][0])
+            phrase = " ".join(d["text"].strip() for d in dets)
+            out.setdefault(phrase, min(d["confidence"] for d in dets))
+    return [(p, c) for p, c in out.items() if p]
+
+
+def _distinctive(tokens, city_words):
+    # tokens with digits ("2012", OCR junk like "stan2012") never identify a place
+    return [t for t in tokens if t not in GENERIC and t not in city_words and len(t) >= 3
+            and not any(ch.isdigit() for ch in t)]
+
+
+TYPE_WORDS = {"center", "mosque", "school", "college", "university", "hospital", "clinic", "market", "bazaar", "plaza",
+              "mall", "hotel", "restaurant", "cafe", "store", "shop", "office", "park", "stadium", "station", "tower",
+              "city", "town", "museum", "road", "street", "chowk", "colony", "society", "bank", "church", "temple"}
+
+
+def _type_clash(phrase_tokens, name_tokens):
+    """'EXPO CENTER' on a sign is not the clothes shop 'Expo City'."""
+    a, b = TYPE_WORDS.intersection(phrase_tokens), TYPE_WORDS.intersection(name_tokens)
+    return bool(a and b and not a & b)
+
+
+def _covered(name_distinct, phrase_tokens):
+    """Every distinctive word of the place name must appear (fuzzily) in the sign text: 'The Skin Expo'
+    needs 'skin' on the sign, 'Karachi Expo Center' only needs 'expo'."""
+    from rapidfuzz import fuzz
+    return all(any(t == p or fuzz.ratio(t, p) >= 85 for p in phrase_tokens) for t in name_distinct)
+
+
+def _name_coverage(name, phrase_tokens):
+    """Share of the place's own (non-generic) name words that appear on the sign. token_set_ratio scores 100 when
+    the sign and the name share a single word, so 'ATTA SPORTS' on a shop sign matched the village 'Goth Atta
+    Muhammad Khan Jamali' (its core was only 'atta' once the town names were removed)."""
+    from rapidfuzz import fuzz
+    words = [t for t in _norm_tokens(name) if len(t) >= 3 and t not in GENERIC]
+    if not words:
+        return 1.0
+    return sum(any(t == p or fuzz.ratio(t, p) >= 85 for p in phrase_tokens) for t in words) / len(words)
+
+
+def _sign_supports(name, phrase_tokens, city_words):
+    """Guards added after testing on independent photos, where most wrong answers were one word of a longer text landing
+    on a place. Most of the words on the sign must belong to the place's name ('GIDAN COMPOSER CENTER' is not the hamlet
+    Gidan), garbled words count against it ('JOOBL156U-GUG' is not the village Gug), and a place named after a person
+    needs that person's whole name ('IMRAN SHAH' is not the 'Imran Khan' stand)."""
+    from rapidfuzz import fuzz
+    name_tokens = _norm_tokens(name)
+    on_name = lambda t: any(t == n or fuzz.ratio(t, n) >= 85 for n in name_tokens)
+    words = [t for t in phrase_tokens if len(t) >= 3 and not t.isdigit() and t not in GENERIC and t not in SIGN_NOISE
+             and t not in city_words]
+    if words and sum(on_name(t) for t in words) / len(words) <= 0.5:
+        return False
+    on_sign = lambda t: any(t == p or fuzz.ratio(t, p) >= 85 for p in phrase_tokens)
+    person = [t for t in name_tokens if t in PERSON_WORDS]
+    others = [t for t in name_tokens if t not in PERSON_WORDS and t not in GENERIC and len(t) >= 3]
+    return not (person and len(others) <= 1 and not all(on_sign(t) for t in person))
+
+
+def _score(phrase_core, cores):
+    from rapidfuzz import fuzz
+    return max((fuzz.token_set_ratio(phrase_core, c) / 100.0 for c in cores if c), default=0.0)
+
+
+def _kind_weight(key, value):
+    if key == "amenity" and value in _MINOR_AMENITY:
+        return 0.5
+    if key == "building" and value in ("yes", "house", "residential", "apartments"):
+        return 0.5                                # a named but otherwise untyped building
+    if key in _MAJOR or key == "building":
+        return 1.0
+    if key == "highway":
+        return 0.6
+    return 0.45                                   # shop / office / craft
+
+
+def _radius(key, value):
+    if key == "place":
+        return 2.0 if value in ("suburb", "neighbourhood", "quarter", "locality") else 6.0
+    if key in ("highway", "waterway"):
+        return 1.5
+    if key in ("landuse", "natural"):
+        return 1.0
+    return 0.3
+
+
+def _photon(phrase, context_city):
+    import requests
+    q = phrase if not context_city or context_city.lower() in phrase.lower() else f"{phrase} {context_city}"
+    r = requests.get(PHOTON_URL, params={"q": q, "bbox": PAKISTAN_BBOX, "limit": 8, "lang": "en"},
+                     headers={"User-Agent": USER_AGENT}, timeout=10)
+    r.raise_for_status()
+    out = []
+    for f in r.json().get("features", []):
+        p = f.get("properties", {})
+        lon, lat = f["geometry"]["coordinates"]
+        # the bbox is a rectangle that also covers parts of India, Afghanistan and Iran ("UIT" -> Amritsar)
+        if p.get("countrycode", "PK").upper() != "PK":
+            continue
+        if p.get("name"):
+            out.append({"name": p["name"], "key": p.get("osm_key", ""), "value": p.get("osm_value", ""),
+                        "lat": lat, "lon": lon, "source": "OpenStreetMap (online)"})
+    return out
+
+
+def search(detections, context_cities=(), area=None, online=False, data_dir=None):
+    """detections: OCR output [{text, confidence, bbox}]. context_cities: [(name, lat, lon)] read elsewhere
+    in the image. area: normalised search area (pakgeo.common.regions). Returns matches, best first:
+    [{name, key, value, lat, lon, radius_km, score, confidence, phrase, source, in_context}]."""
+    idx = _get_index(data_dir)
+    city_words = idx.city_words if idx else _city_words()
+    contexts = list(context_cities)
+    if area and area.get("lat") is not None:
+        contexts.append((area["city"], area["lat"], area["lon"]))
+    matches = {}
+    for phrase, det_conf in build_phrases(detections):
+        toks = _norm_tokens(phrase)
+        dist = _distinctive(toks, city_words)
+        if not dist:
+            continue
+        if len(toks) == 1 and (det_conf < SINGLE_WORD_MIN_CONF or len(toks[0]) < 4):
+            continue                              # a lone low-confidence word is usually an OCR misread
+        if PHOTO_CREDIT.search(phrase):
+            continue
+        core = " ".join(t for t in toks if t not in city_words)
+        rarest = min((len(idx.by_token.get(t, ())) for t in dist if idx.by_token.get(t)), default=0) if idx else 0
+        found = []
+        if idx:
+            cand = set()
+            for t in dist:
+                cand.update(idx.by_token.get(t, ()))
+            for i in cand:
+                if not any(d and _covered(d, toks) for d in idx.distinct[i]):
+                    continue
+                if all(_type_clash(toks, c.split()) for c in idx.core[i]):
+                    continue
+                if _name_coverage(idx.rows[i]["name"], toks) < NAME_COVERAGE_MIN:
+                    continue
+                if len(toks) == 1 and idx.rows[i]["key"] in MINOR_KEYS:
+                    continue              # one word ("AMMAD", "XINHUA") is too common to identify a shop or office
+                if not _sign_supports(idx.rows[i]["name"], toks, city_words):
+                    continue
+                if rarest >= COMMON_WORD_PLACES and not contexts and core not in idx.core[i]:
+                    continue              # 'TUITION' or 'Cambridge' alone: only the whole name, or a city on the sign, identifies it
+                s = _score(core, idx.core[i])
+                if s >= MIN_SCORE:
+                    r = idx.rows[i]
+                    found.append({**{k: r[k] for k in ("name", "key", "value", "lat", "lon")}, "score": s,
+                                  "source": "OpenStreetMap (offline)"})
+        if online:
+            try:
+                for r in _photon(phrase, contexts[0][0] if contexts else None):
+                    rtoks = [t for t in _norm_tokens(r["name"]) if t not in city_words]
+                    rd = _distinctive(rtoks, city_words)
+                    if not rd or not _covered(rd, toks) or _type_clash(toks, rtoks):
+                        continue
+                    if _name_coverage(r["name"], toks) < NAME_COVERAGE_MIN or not _sign_supports(r["name"], toks, city_words):
+                        continue
+                    s = _score(core, {" ".join(rtoks)})
+                    if s >= MIN_SCORE:
+                        found.append({**r, "score": s})
+            except Exception:
+                pass
+        # same place from both sources / several OSM objects -> one match
+        uniq = {}
+        for m in found:
+            k = (m["name"].lower(), round(m["lat"], 2), round(m["lon"], 2))
+            if k not in uniq or m["score"] > uniq[k]["score"]:
+                uniq[k] = m
+        found = sorted(uniq.values(), key=lambda m: -(m["score"] * _kind_weight(m["key"], m["value"])))
+        if area:
+            from ..common.regions import in_area
+            found = [m for m in found if in_area(m["lat"], m["lon"], area)]
+        places = []                               # one venue mapped as several OSM objects counts once
+        for m in found:
+            if not any(haversine_km(m["lat"], m["lon"], p["lat"], p["lon"]) < SAME_PLACE_KM for p in places):
+                places.append(m)
+        found = places[:MAX_MATCHES_PER_PHRASE]
+        for m in found:
+            m["_near"] = [c for c in contexts if haversine_km(m["lat"], m["lon"], c[1], c[2]) <= CONTEXT_RADIUS_KM]
+        # ambiguity: if the sign names a city, only same-name places in that city compete
+        n = max(1, sum(bool(m["_near"]) for m in found)) if any(m["_near"] for m in found) else len(found)
+        for m in found:
+            near = m.pop("_near")
+            ctx = 1.0 if near or not contexts else OUTSIDE_CONTEXT_FACTOR
+            conf = det_conf * m["score"] * _kind_weight(m["key"], m["value"]) * ctx / (n ** 0.5)
+            key = (m["name"].lower(), round(m["lat"], 3), round(m["lon"], 3))
+            if key not in matches or conf > matches[key]["confidence"]:
+                matches[key] = {**m, "radius_km": _radius(m["key"], m["value"]), "confidence": min(1.0, conf),
+                                "phrase": phrase, "in_context": bool(near)}
+    return sorted(matches.values(), key=lambda m: -m["confidence"])

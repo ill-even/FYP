@@ -1,0 +1,3643 @@
+{
+ "genuine": 201,
+ "spliced": 201,
+ "rows": [
+  {
+   "path": "flickr_864.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9919820427894592,
+   "ela_coverage": 0.021621333333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.00015434100350830704
+  },
+  {
+   "path": "flickr_864.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9942172765731812,
+   "ela_coverage": 0.024528,
+   "ela_reliable": true,
+   "editloc_score": 0.5028213262557983
+  },
+  {
+   "path": "flickr_865.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9475006461143494,
+   "ela_coverage": 0.007856,
+   "ela_reliable": true,
+   "editloc_score": 0.0019602514803409576
+  },
+  {
+   "path": "flickr_865.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9910265803337097,
+   "ela_coverage": 0.08952,
+   "ela_reliable": true,
+   "editloc_score": 0.9998633861541748
+  },
+  {
+   "path": "flickr_866.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9944491386413574,
+   "ela_coverage": 0.0041564482029598305,
+   "ela_reliable": true,
+   "editloc_score": 0.005350442603230476
+  },
+  {
+   "path": "flickr_866.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9595385193824768,
+   "ela_coverage": 0.00918816067653277,
+   "ela_reliable": true,
+   "editloc_score": 0.9492807388305664
+  },
+  {
+   "path": "flickr_867.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.874291181564331,
+   "ela_coverage": 0.018549333333333334,
+   "ela_reliable": true,
+   "editloc_score": 0.012308170087635517
+  },
+  {
+   "path": "flickr_867.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.8449613451957703,
+   "ela_coverage": 0.022997333333333335,
+   "ela_reliable": true,
+   "editloc_score": 0.012093103490769863
+  },
+  {
+   "path": "flickr_868.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9463383555412292,
+   "ela_coverage": 0.05974698795180723,
+   "ela_reliable": true,
+   "editloc_score": 0.16651389002799988
+  },
+  {
+   "path": "flickr_868.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9899309873580933,
+   "ela_coverage": 0.06176506024096386,
+   "ela_reliable": true,
+   "editloc_score": 0.12551172077655792
+  },
+  {
+   "path": "flickr_869.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9701144695281982,
+   "ela_coverage": 0.061072289156626505,
+   "ela_reliable": true,
+   "editloc_score": 0.0038857683539390564
+  },
+  {
+   "path": "flickr_869.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9956616759300232,
+   "ela_coverage": 0.11562650602409638,
+   "ela_reliable": true,
+   "editloc_score": 0.0058853658847510815
+  },
+  {
+   "path": "flickr_87.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.8414015173912048,
+   "ela_coverage": 0.000496,
+   "ela_reliable": true,
+   "editloc_score": 0.007297863718122244
+  },
+  {
+   "path": "flickr_87.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.8694424629211426,
+   "ela_coverage": 0.000496,
+   "ela_reliable": true,
+   "editloc_score": 0.005994857754558325
+  },
+  {
+   "path": "flickr_870.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9609252214431763,
+   "ela_coverage": 0.04143543543543544,
+   "ela_reliable": true,
+   "editloc_score": 0.23121926188468933
+  },
+  {
+   "path": "flickr_870.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9626711010932922,
+   "ela_coverage": 0.06897897897897898,
+   "ela_reliable": true,
+   "editloc_score": 0.009787207469344139
+  },
+  {
+   "path": "flickr_871.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9922822117805481,
+   "ela_coverage": 0.02313529411764706,
+   "ela_reliable": true,
+   "editloc_score": 0.04164411872625351
+  },
+  {
+   "path": "flickr_871.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9995007514953613,
+   "ela_coverage": 0.07031176470588235,
+   "ela_reliable": true,
+   "editloc_score": 0.009134679101407528
+  },
+  {
+   "path": "flickr_872.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9748491644859314,
+   "ela_coverage": 0.0,
+   "ela_reliable": true,
+   "editloc_score": 0.0047674039378762245
+  },
+  {
+   "path": "flickr_872.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9434226155281067,
+   "ela_coverage": 5.438066465256797e-05,
+   "ela_reliable": true,
+   "editloc_score": 0.02513783425092697
+  },
+  {
+   "path": "flickr_873.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9377130270004272,
+   "ela_coverage": 0.0,
+   "ela_reliable": true,
+   "editloc_score": 0.07115205377340317
+  },
+  {
+   "path": "flickr_873.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.935551643371582,
+   "ela_coverage": 5.333333333333334e-06,
+   "ela_reliable": true,
+   "editloc_score": 0.011708172969520092
+  },
+  {
+   "path": "flickr_874.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9894850850105286,
+   "ela_coverage": 0.0072012012012012015,
+   "ela_reliable": true,
+   "editloc_score": 0.9788572788238525
+  },
+  {
+   "path": "flickr_874.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9992475509643555,
+   "ela_coverage": 0.01527927927927928,
+   "ela_reliable": true,
+   "editloc_score": 0.14004743099212646
+  },
+  {
+   "path": "flickr_875.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9612746238708496,
+   "ela_coverage": 0.02983490566037736,
+   "ela_reliable": true,
+   "editloc_score": 0.01037250179797411
+  },
+  {
+   "path": "flickr_875.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9957103729248047,
+   "ela_coverage": 0.07445754716981132,
+   "ela_reliable": true,
+   "editloc_score": 0.03584761172533035
+  },
+  {
+   "path": "flickr_876.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9852654337882996,
+   "ela_coverage": 0.018682666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.018427297472953796
+  },
+  {
+   "path": "flickr_876.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9852654337882996,
+   "ela_coverage": 0.026074666666666666,
+   "ela_reliable": true,
+   "editloc_score": 0.0820780098438263
+  },
+  {
+   "path": "flickr_877.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.43421947956085205,
+   "ela_coverage": 0.0011927083333333334,
+   "ela_reliable": true,
+   "editloc_score": 0.008264661766588688
+  },
+  {
+   "path": "flickr_877.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9969220757484436,
+   "ela_coverage": 0.09092708333333334,
+   "ela_reliable": true,
+   "editloc_score": 0.15837353467941284
+  },
+  {
+   "path": "flickr_878.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9932290315628052,
+   "ela_coverage": 0.2188,
+   "ela_reliable": true,
+   "editloc_score": 0.039403948932886124
+  },
+  {
+   "path": "flickr_878.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9999605417251587,
+   "ela_coverage": 0.196688,
+   "ela_reliable": true,
+   "editloc_score": 0.14349867403507233
+  },
+  {
+   "path": "flickr_879.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.7817303538322449,
+   "ela_coverage": 0.00096,
+   "ela_reliable": true,
+   "editloc_score": 0.0029625585302710533
+  },
+  {
+   "path": "flickr_879.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9982752799987793,
+   "ela_coverage": 0.0035413333333333334,
+   "ela_reliable": true,
+   "editloc_score": 0.0009299700614064932
+  },
+  {
+   "path": "flickr_88.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.45617422461509705,
+   "ela_coverage": 0.00013828763828763828,
+   "ela_reliable": true,
+   "editloc_score": 0.0017618462443351746
+  },
+  {
+   "path": "flickr_88.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.48322275280952454,
+   "ela_coverage": 0.00013828763828763828,
+   "ela_reliable": true,
+   "editloc_score": 0.011315860785543919
+  },
+  {
+   "path": "flickr_880.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9761620759963989,
+   "ela_coverage": 0.06130120481927711,
+   "ela_reliable": true,
+   "editloc_score": 0.014154743403196335
+  },
+  {
+   "path": "flickr_880.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9987049102783203,
+   "ela_coverage": 0.07744578313253012,
+   "ela_reliable": true,
+   "editloc_score": 0.01540178619325161
+  },
+  {
+   "path": "flickr_881.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.987043023109436,
+   "ela_coverage": 0.016024024024024024,
+   "ela_reliable": true,
+   "editloc_score": 0.009990076534450054
+  },
+  {
+   "path": "flickr_881.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9802145957946777,
+   "ela_coverage": 0.06001201201201201,
+   "ela_reliable": true,
+   "editloc_score": 0.00457020103931427
+  },
+  {
+   "path": "flickr_882.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9909359812736511,
+   "ela_coverage": 0.0110990990990991,
+   "ela_reliable": true,
+   "editloc_score": 0.013698462396860123
+  },
+  {
+   "path": "flickr_882.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.995022177696228,
+   "ela_coverage": 0.03532132132132132,
+   "ela_reliable": true,
+   "editloc_score": 0.8859429955482483
+  },
+  {
+   "path": "flickr_883.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9816111922264099,
+   "ela_coverage": 0.07924948453608248,
+   "ela_reliable": true,
+   "editloc_score": 0.012890095822513103
+  },
+  {
+   "path": "flickr_883.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9393060803413391,
+   "ela_coverage": 0.008202061855670103,
+   "ela_reliable": true,
+   "editloc_score": 0.998984158039093
+  },
+  {
+   "path": "flickr_884.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9408544301986694,
+   "ela_coverage": 0.07194133333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.014779845252633095
+  },
+  {
+   "path": "flickr_884.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9873918890953064,
+   "ela_coverage": 0.11284266666666666,
+   "ela_reliable": true,
+   "editloc_score": 0.41860416531562805
+  },
+  {
+   "path": "flickr_885.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9957333207130432,
+   "ela_coverage": 0.008168168168168169,
+   "ela_reliable": true,
+   "editloc_score": 0.5640993714332581
+  },
+  {
+   "path": "flickr_885.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.998080849647522,
+   "ela_coverage": 0.07498498498498499,
+   "ela_reliable": true,
+   "editloc_score": 0.755893886089325
+  },
+  {
+   "path": "flickr_886.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9766749143600464,
+   "ela_coverage": 0.005369369369369369,
+   "ela_reliable": true,
+   "editloc_score": 0.7605981230735779
+  },
+  {
+   "path": "flickr_886.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9767448306083679,
+   "ela_coverage": 0.005645645645645646,
+   "ela_reliable": true,
+   "editloc_score": 0.5256883502006531
+  },
+  {
+   "path": "flickr_887.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9987228512763977,
+   "ela_coverage": 0.056728,
+   "ela_reliable": true,
+   "editloc_score": 0.9347115159034729
+  },
+  {
+   "path": "flickr_887.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9972027540206909,
+   "ela_coverage": 0.071236,
+   "ela_reliable": true,
+   "editloc_score": 0.015512915328145027
+  },
+  {
+   "path": "flickr_888.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9593755602836609,
+   "ela_coverage": 0.02208,
+   "ela_reliable": true,
+   "editloc_score": 0.0012166956439614296
+  },
+  {
+   "path": "flickr_888.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9340508580207825,
+   "ela_coverage": 0.012685714285714286,
+   "ela_reliable": true,
+   "editloc_score": 0.0019633332267403603
+  },
+  {
+   "path": "flickr_889.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.8667505979537964,
+   "ela_coverage": 0.00101,
+   "ela_reliable": true,
+   "editloc_score": 0.018621962517499924
+  },
+  {
+   "path": "flickr_889.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9366179704666138,
+   "ela_coverage": 0.00367,
+   "ela_reliable": true,
+   "editloc_score": 0.12809453904628754
+  },
+  {
+   "path": "flickr_89.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9768463969230652,
+   "ela_coverage": 0.026288,
+   "ela_reliable": true,
+   "editloc_score": 0.9968377351760864
+  },
+  {
+   "path": "flickr_89.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9765565395355225,
+   "ela_coverage": 0.031424,
+   "ela_reliable": true,
+   "editloc_score": 0.9458779096603394
+  },
+  {
+   "path": "flickr_890.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9765856266021729,
+   "ela_coverage": 0.026505836575875488,
+   "ela_reliable": true,
+   "editloc_score": 0.008064879104495049
+  },
+  {
+   "path": "flickr_890.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.986522376537323,
+   "ela_coverage": 0.026381322957198444,
+   "ela_reliable": true,
+   "editloc_score": 0.940746545791626
+  },
+  {
+   "path": "flickr_891.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9777300357818604,
+   "ela_coverage": 0.044722689075630255,
+   "ela_reliable": true,
+   "editloc_score": 0.6062994003295898
+  },
+  {
+   "path": "flickr_891.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9784296751022339,
+   "ela_coverage": 0.051445378151260504,
+   "ela_reliable": true,
+   "editloc_score": 0.16919948160648346
+  },
+  {
+   "path": "flickr_892.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9961758852005005,
+   "ela_coverage": 0.025619047619047618,
+   "ela_reliable": true,
+   "editloc_score": 0.0030785175040364265
+  },
+  {
+   "path": "flickr_892.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.993200957775116,
+   "ela_coverage": 0.048291316526610645,
+   "ela_reliable": true,
+   "editloc_score": 0.0022139763459563255
+  },
+  {
+   "path": "flickr_893.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.8343188762664795,
+   "ela_coverage": 0.07796730245231608,
+   "ela_reliable": true,
+   "editloc_score": 0.04465747997164726
+  },
+  {
+   "path": "flickr_893.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9868376851081848,
+   "ela_coverage": 0.07250136239782017,
+   "ela_reliable": true,
+   "editloc_score": 0.05101802572607994
+  },
+  {
+   "path": "flickr_894.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9237141013145447,
+   "ela_coverage": 0.13435733333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.021075384691357613
+  },
+  {
+   "path": "flickr_894.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9780093431472778,
+   "ela_coverage": 0.16570666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.013726528733968735
+  },
+  {
+   "path": "flickr_895.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9865365624427795,
+   "ela_coverage": 0.164768,
+   "ela_reliable": true,
+   "editloc_score": 0.04075074568390846
+  },
+  {
+   "path": "flickr_895.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9901126623153687,
+   "ela_coverage": 0.11269333333333334,
+   "ela_reliable": true,
+   "editloc_score": 0.6396835446357727
+  },
+  {
+   "path": "flickr_896.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.8302428722381592,
+   "ela_coverage": 0.0016156156156156157,
+   "ela_reliable": true,
+   "editloc_score": 0.11180014163255692
+  },
+  {
+   "path": "flickr_896.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9531246423721313,
+   "ela_coverage": 0.016432432432432434,
+   "ela_reliable": true,
+   "editloc_score": 0.06470044702291489
+  },
+  {
+   "path": "flickr_897.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9996355772018433,
+   "ela_coverage": 0.2384156626506024,
+   "ela_reliable": true,
+   "editloc_score": 0.14885923266410828
+  },
+  {
+   "path": "flickr_897.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9924821257591248,
+   "ela_coverage": 0.22810843373493975,
+   "ela_reliable": true,
+   "editloc_score": 0.12872323393821716
+  },
+  {
+   "path": "flickr_898.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9838786125183105,
+   "ela_coverage": 0.0011786666666666666,
+   "ela_reliable": true,
+   "editloc_score": 0.10837873816490173
+  },
+  {
+   "path": "flickr_898.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9838786125183105,
+   "ela_coverage": 0.011546666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.16778989136219025
+  },
+  {
+   "path": "flickr_899.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9936643838882446,
+   "ela_coverage": 0.21204266666666666,
+   "ela_reliable": true,
+   "editloc_score": 0.0001468995033064857
+  },
+  {
+   "path": "flickr_899.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9973915815353394,
+   "ela_coverage": 0.312672,
+   "ela_reliable": true,
+   "editloc_score": 0.9929184317588806
+  },
+  {
+   "path": "flickr_9.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9972061514854431,
+   "ela_coverage": 0.011991304347826087,
+   "ela_reliable": true,
+   "editloc_score": 0.23727193474769592
+  },
+  {
+   "path": "flickr_9.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9940223097801208,
+   "ela_coverage": 0.027843478260869567,
+   "ela_reliable": true,
+   "editloc_score": 0.2131403237581253
+  },
+  {
+   "path": "flickr_90.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9803880453109741,
+   "ela_coverage": 0.10983183183183183,
+   "ela_reliable": true,
+   "editloc_score": 0.0029535111971199512
+  },
+  {
+   "path": "flickr_90.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9803880453109741,
+   "ela_coverage": 0.10921921921921922,
+   "ela_reliable": true,
+   "editloc_score": 0.0001720185682643205
+  },
+  {
+   "path": "flickr_900.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9890928268432617,
+   "ela_coverage": 0.04899733333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.6251484751701355
+  },
+  {
+   "path": "flickr_900.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.993003785610199,
+   "ela_coverage": 0.05715733333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.577081561088562
+  },
+  {
+   "path": "flickr_901.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9983322024345398,
+   "ela_coverage": 0.03686933333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.03910037875175476
+  },
+  {
+   "path": "flickr_901.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9977232813835144,
+   "ela_coverage": 0.014821333333333334,
+   "ela_reliable": true,
+   "editloc_score": 0.009928283281624317
+  },
+  {
+   "path": "flickr_902.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.986922562122345,
+   "ela_coverage": 0.00043733333333333336,
+   "ela_reliable": true,
+   "editloc_score": 0.05380639433860779
+  },
+  {
+   "path": "flickr_902.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9953622221946716,
+   "ela_coverage": 0.01896,
+   "ela_reliable": true,
+   "editloc_score": 0.006926104426383972
+  },
+  {
+   "path": "flickr_903.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9320003390312195,
+   "ela_coverage": 0.002942942942942943,
+   "ela_reliable": true,
+   "editloc_score": 0.00860639289021492
+  },
+  {
+   "path": "flickr_903.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9846962690353394,
+   "ela_coverage": 0.0156996996996997,
+   "ela_reliable": true,
+   "editloc_score": 0.009864389896392822
+  },
+  {
+   "path": "flickr_904.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9902663826942444,
+   "ela_coverage": 0.1887035175879397,
+   "ela_reliable": true,
+   "editloc_score": 0.05031639337539673
+  },
+  {
+   "path": "flickr_904.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9993579983711243,
+   "ela_coverage": 0.12991457286432162,
+   "ela_reliable": true,
+   "editloc_score": 0.06850522756576538
+  },
+  {
+   "path": "flickr_905.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9946334362030029,
+   "ela_coverage": 0.10956156156156156,
+   "ela_reliable": true,
+   "editloc_score": 0.0530870221555233
+  },
+  {
+   "path": "flickr_905.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.992613673210144,
+   "ela_coverage": 0.03947747747747748,
+   "ela_reliable": true,
+   "editloc_score": 0.15538927912712097
+  },
+  {
+   "path": "flickr_906.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9894850850105286,
+   "ela_coverage": 0.016294294294294295,
+   "ela_reliable": true,
+   "editloc_score": 0.0015312065370380878
+  },
+  {
+   "path": "flickr_906.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9666483402252197,
+   "ela_coverage": 0.0004984984984984984,
+   "ela_reliable": true,
+   "editloc_score": 0.0020685745403170586
+  },
+  {
+   "path": "flickr_907.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9685690402984619,
+   "ela_coverage": 0.09271508379888269,
+   "ela_reliable": true,
+   "editloc_score": 0.07035695761442184
+  },
+  {
+   "path": "flickr_907.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9860510230064392,
+   "ela_coverage": 0.05309497206703911,
+   "ela_reliable": true,
+   "editloc_score": 0.007362643256783485
+  },
+  {
+   "path": "flickr_908.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9999599456787109,
+   "ela_coverage": 0.05206349206349206,
+   "ela_reliable": true,
+   "editloc_score": 0.005299717653542757
+  },
+  {
+   "path": "flickr_908.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9997410178184509,
+   "ela_coverage": 0.08384656084656085,
+   "ela_reliable": true,
+   "editloc_score": 0.03549938276410103
+  },
+  {
+   "path": "flickr_909.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9918975830078125,
+   "ela_coverage": 0.001536,
+   "ela_reliable": true,
+   "editloc_score": 0.8949145078659058
+  },
+  {
+   "path": "flickr_909.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.996060311794281,
+   "ela_coverage": 0.006245333333333334,
+   "ela_reliable": true,
+   "editloc_score": 0.9555650949478149
+  },
+  {
+   "path": "flickr_91.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.7499289512634277,
+   "ela_coverage": 0.0002933333333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.31746426224708557
+  },
+  {
+   "path": "flickr_91.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.8154904842376709,
+   "ela_coverage": 0.003914666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.9966331124305725
+  },
+  {
+   "path": "flickr_910.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9827237725257874,
+   "ela_coverage": 0.05101785714285714,
+   "ela_reliable": true,
+   "editloc_score": 0.0019614030607044697
+  },
+  {
+   "path": "flickr_910.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9961446523666382,
+   "ela_coverage": 0.07727380952380952,
+   "ela_reliable": true,
+   "editloc_score": 0.004079968668520451
+  },
+  {
+   "path": "flickr_911.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9821756482124329,
+   "ela_coverage": 0.025232,
+   "ela_reliable": true,
+   "editloc_score": 0.005784892942756414
+  },
+  {
+   "path": "flickr_911.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9863317012786865,
+   "ela_coverage": 0.006474666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.03342299163341522
+  },
+  {
+   "path": "flickr_912.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9307587146759033,
+   "ela_coverage": 0.006288,
+   "ela_reliable": true,
+   "editloc_score": 0.007685992866754532
+  },
+  {
+   "path": "flickr_912.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9362232685089111,
+   "ela_coverage": 0.0,
+   "ela_reliable": true,
+   "editloc_score": 0.013830049894750118
+  },
+  {
+   "path": "flickr_913.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9349772334098816,
+   "ela_coverage": 0.166448,
+   "ela_reliable": true,
+   "editloc_score": 0.1445353478193283
+  },
+  {
+   "path": "flickr_913.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9293351173400879,
+   "ela_coverage": 0.12231466666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.18791605532169342
+  },
+  {
+   "path": "flickr_914.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9485823512077332,
+   "ela_coverage": 0.005754491017964072,
+   "ela_reliable": true,
+   "editloc_score": 0.0039041817653924227
+  },
+  {
+   "path": "flickr_914.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9965298771858215,
+   "ela_coverage": 0.008425149700598803,
+   "ela_reliable": true,
+   "editloc_score": 0.5480841398239136
+  },
+  {
+   "path": "flickr_915.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.8302827477455139,
+   "ela_coverage": 0.002126126126126126,
+   "ela_reliable": true,
+   "editloc_score": 0.010058031417429447
+  },
+  {
+   "path": "flickr_915.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.8971335887908936,
+   "ela_coverage": 0.013009009009009009,
+   "ela_reliable": true,
+   "editloc_score": 0.05800115689635277
+  },
+  {
+   "path": "flickr_916.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9945059418678284,
+   "ela_coverage": 0.04382686567164179,
+   "ela_reliable": true,
+   "editloc_score": 0.006151994690299034
+  },
+  {
+   "path": "flickr_916.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9944936037063599,
+   "ela_coverage": 0.05659701492537313,
+   "ela_reliable": true,
+   "editloc_score": 0.5277876853942871
+  },
+  {
+   "path": "flickr_917.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9708093404769897,
+   "ela_coverage": 0.17770133333333332,
+   "ela_reliable": true,
+   "editloc_score": 0.001941418508067727
+  },
+  {
+   "path": "flickr_917.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9886276125907898,
+   "ela_coverage": 0.18603733333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.011108280159533024
+  },
+  {
+   "path": "flickr_918.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9388552904129028,
+   "ela_coverage": 0.0002826666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.002953546354547143
+  },
+  {
+   "path": "flickr_918.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9859252572059631,
+   "ela_coverage": 0.056933333333333336,
+   "ela_reliable": true,
+   "editloc_score": 0.043785564601421356
+  },
+  {
+   "path": "flickr_919.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9774352312088013,
+   "ela_coverage": 0.010357333333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.09786238521337509
+  },
+  {
+   "path": "flickr_919.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9643042683601379,
+   "ela_coverage": 0.016112,
+   "ela_reliable": true,
+   "editloc_score": 0.5170945525169373
+  },
+  {
+   "path": "flickr_92.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9879114627838135,
+   "ela_coverage": 0.057258666666666666,
+   "ela_reliable": true,
+   "editloc_score": 0.09199095517396927
+  },
+  {
+   "path": "flickr_92.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.986703634262085,
+   "ela_coverage": 0.05764266666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.010586264543235302
+  },
+  {
+   "path": "flickr_920.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9932418465614319,
+   "ela_coverage": 0.02532132132132132,
+   "ela_reliable": true,
+   "editloc_score": 0.04762775078415871
+  },
+  {
+   "path": "flickr_920.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.999700665473938,
+   "ela_coverage": 0.04157357357357357,
+   "ela_reliable": true,
+   "editloc_score": 0.047215208411216736
+  },
+  {
+   "path": "flickr_921.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.985392153263092,
+   "ela_coverage": 0.004588588588588589,
+   "ela_reliable": true,
+   "editloc_score": 0.011353864334523678
+  },
+  {
+   "path": "flickr_921.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9887858629226685,
+   "ela_coverage": 0.023927927927927927,
+   "ela_reliable": true,
+   "editloc_score": 0.8808507919311523
+  },
+  {
+   "path": "flickr_922.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9979888200759888,
+   "ela_coverage": 0.00953804347826087,
+   "ela_reliable": true,
+   "editloc_score": 0.029806192964315414
+  },
+  {
+   "path": "flickr_922.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9984539747238159,
+   "ela_coverage": 0.06854166666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.9205779433250427
+  },
+  {
+   "path": "flickr_923.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9870023727416992,
+   "ela_coverage": 0.02156156156156156,
+   "ela_reliable": true,
+   "editloc_score": 0.03581041842699051
+  },
+  {
+   "path": "flickr_923.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9870023727416992,
+   "ela_coverage": 0.02075075075075075,
+   "ela_reliable": true,
+   "editloc_score": 0.05302278324961662
+  },
+  {
+   "path": "flickr_924.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9996718168258667,
+   "ela_coverage": 0.08343466666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.12183550000190735
+  },
+  {
+   "path": "flickr_924.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9984355568885803,
+   "ela_coverage": 0.032218666666666666,
+   "ela_reliable": true,
+   "editloc_score": 0.003495420329272747
+  },
+  {
+   "path": "flickr_925.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9946050047874451,
+   "ela_coverage": 0.027402666666666665,
+   "ela_reliable": true,
+   "editloc_score": 0.007697741501033306
+  },
+  {
+   "path": "flickr_925.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.994102418422699,
+   "ela_coverage": 0.042042666666666666,
+   "ela_reliable": true,
+   "editloc_score": 0.02045435644686222
+  },
+  {
+   "path": "flickr_926.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9961329698562622,
+   "ela_coverage": 0.042624,
+   "ela_reliable": true,
+   "editloc_score": 0.0014658872969448566
+  },
+  {
+   "path": "flickr_926.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.995517909526825,
+   "ela_coverage": 0.052693333333333335,
+   "ela_reliable": true,
+   "editloc_score": 0.001217818004079163
+  },
+  {
+   "path": "flickr_927.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.6808456778526306,
+   "ela_coverage": 0.01319642857142857,
+   "ela_reliable": true,
+   "editloc_score": 0.16662374138832092
+  },
+  {
+   "path": "flickr_927.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.8397201895713806,
+   "ela_coverage": 0.010958333333333334,
+   "ela_reliable": true,
+   "editloc_score": 0.10601551085710526
+  },
+  {
+   "path": "flickr_928.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9876044988632202,
+   "ela_coverage": 0.124576,
+   "ela_reliable": true,
+   "editloc_score": 0.06031648814678192
+  },
+  {
+   "path": "flickr_928.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.985456645488739,
+   "ela_coverage": 0.058768,
+   "ela_reliable": true,
+   "editloc_score": 0.12275314331054688
+  },
+  {
+   "path": "flickr_929.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9795942306518555,
+   "ela_coverage": 0.10081596452328159,
+   "ela_reliable": true,
+   "editloc_score": 0.31909340620040894
+  },
+  {
+   "path": "flickr_929.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9790468811988831,
+   "ela_coverage": 0.22121064301552107,
+   "ela_reliable": true,
+   "editloc_score": 0.43886619806289673
+  },
+  {
+   "path": "flickr_93.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9978614449501038,
+   "ela_coverage": 0.039552,
+   "ela_reliable": true,
+   "editloc_score": 0.054737262427806854
+  },
+  {
+   "path": "flickr_93.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9979521632194519,
+   "ela_coverage": 0.022485333333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.014820922166109085
+  },
+  {
+   "path": "flickr_930.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.7415680885314941,
+   "ela_coverage": 0.005920987654320988,
+   "ela_reliable": true,
+   "editloc_score": 0.00034781667636707425
+  },
+  {
+   "path": "flickr_930.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9346703290939331,
+   "ela_coverage": 0.04449876543209876,
+   "ela_reliable": true,
+   "editloc_score": 0.7856351137161255
+  },
+  {
+   "path": "flickr_931.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9786890149116516,
+   "ela_coverage": 0.04049066666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.000610058952588588
+  },
+  {
+   "path": "flickr_931.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9772088527679443,
+   "ela_coverage": 0.03496,
+   "ela_reliable": true,
+   "editloc_score": 0.0009779204847291112
+  },
+  {
+   "path": "flickr_932.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.98895263671875,
+   "ela_coverage": 0.06907733333333334,
+   "ela_reliable": true,
+   "editloc_score": 0.2110719084739685
+  },
+  {
+   "path": "flickr_932.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.98895263671875,
+   "ela_coverage": 0.018005333333333335,
+   "ela_reliable": true,
+   "editloc_score": 0.6320125460624695
+  },
+  {
+   "path": "flickr_933.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9966509938240051,
+   "ela_coverage": 0.022197333333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.03419635444879532
+  },
+  {
+   "path": "flickr_933.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9967737793922424,
+   "ela_coverage": 0.04618666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.013801275752484798
+  },
+  {
+   "path": "flickr_934.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9386402368545532,
+   "ela_coverage": 0.14632,
+   "ela_reliable": true,
+   "editloc_score": 0.1730269491672516
+  },
+  {
+   "path": "flickr_934.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9805578589439392,
+   "ela_coverage": 0.19557333333333332,
+   "ela_reliable": true,
+   "editloc_score": 0.007167435716837645
+  },
+  {
+   "path": "flickr_935.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9499548673629761,
+   "ela_coverage": 0.040948948948948946,
+   "ela_reliable": true,
+   "editloc_score": 0.001677661668509245
+  },
+  {
+   "path": "flickr_935.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9982250332832336,
+   "ela_coverage": 0.08161561561561562,
+   "ela_reliable": true,
+   "editloc_score": 0.019097501412034035
+  },
+  {
+   "path": "flickr_936.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9370930790901184,
+   "ela_coverage": 0.0,
+   "ela_reliable": true,
+   "editloc_score": 0.025974996387958527
+  },
+  {
+   "path": "flickr_936.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9236057996749878,
+   "ela_coverage": 0.016709333333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.7753857374191284
+  },
+  {
+   "path": "flickr_937.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.8369259238243103,
+   "ela_coverage": 0.00014414414414414415,
+   "ela_reliable": true,
+   "editloc_score": 0.007522829342633486
+  },
+  {
+   "path": "flickr_937.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9752864837646484,
+   "ela_coverage": 0.023495495495495497,
+   "ela_reliable": true,
+   "editloc_score": 0.999687910079956
+  },
+  {
+   "path": "flickr_938.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9904605746269226,
+   "ela_coverage": 0.062785,
+   "ela_reliable": true,
+   "editloc_score": 0.0012156229931861162
+  },
+  {
+   "path": "flickr_938.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.8620225787162781,
+   "ela_coverage": 0.02446,
+   "ela_reliable": true,
+   "editloc_score": 0.9997710585594177
+  },
+  {
+   "path": "flickr_939.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9574236273765564,
+   "ela_coverage": 0.009530666666666666,
+   "ela_reliable": true,
+   "editloc_score": 0.026714680716395378
+  },
+  {
+   "path": "flickr_939.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.8703595399856567,
+   "ela_coverage": 0.016864,
+   "ela_reliable": true,
+   "editloc_score": 0.004053125157952309
+  },
+  {
+   "path": "flickr_94.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9823393225669861,
+   "ela_coverage": 0.02736986301369863,
+   "ela_reliable": true,
+   "editloc_score": 0.001070796512067318
+  },
+  {
+   "path": "flickr_94.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9858231544494629,
+   "ela_coverage": 0.038246575342465755,
+   "ela_reliable": true,
+   "editloc_score": 0.031207410618662834
+  },
+  {
+   "path": "flickr_940.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.8843197822570801,
+   "ela_coverage": 0.002426666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.002705148421227932
+  },
+  {
+   "path": "flickr_940.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9558132290840149,
+   "ela_coverage": 0.008016,
+   "ela_reliable": true,
+   "editloc_score": 0.01626533269882202
+  },
+  {
+   "path": "flickr_941.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9882320761680603,
+   "ela_coverage": 0.005413333333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.02133292332291603
+  },
+  {
+   "path": "flickr_941.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9966014623641968,
+   "ela_coverage": 0.041141333333333335,
+   "ela_reliable": true,
+   "editloc_score": 0.9147065281867981
+  },
+  {
+   "path": "flickr_942.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.6423161625862122,
+   "ela_coverage": 0.011690666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.02536199428141117
+  },
+  {
+   "path": "flickr_942.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.943342924118042,
+   "ela_coverage": 0.013546666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.9994353652000427
+  },
+  {
+   "path": "flickr_943.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9978238344192505,
+   "ela_coverage": 0.0022615384615384615,
+   "ela_reliable": true,
+   "editloc_score": 0.0416703037917614
+  },
+  {
+   "path": "flickr_943.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9943121671676636,
+   "ela_coverage": 0.023307692307692307,
+   "ela_reliable": true,
+   "editloc_score": 0.7574352025985718
+  },
+  {
+   "path": "flickr_944.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.8251686096191406,
+   "ela_coverage": 0.0006646706586826347,
+   "ela_reliable": true,
+   "editloc_score": 0.8007209897041321
+  },
+  {
+   "path": "flickr_944.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9660585522651672,
+   "ela_coverage": 0.012688622754491018,
+   "ela_reliable": true,
+   "editloc_score": 0.9921116828918457
+  },
+  {
+   "path": "flickr_945.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.8366679549217224,
+   "ela_coverage": 0.03895726495726496,
+   "ela_reliable": true,
+   "editloc_score": 0.007450837176293135
+  },
+  {
+   "path": "flickr_945.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.8912687301635742,
+   "ela_coverage": 0.0316965811965812,
+   "ela_reliable": true,
+   "editloc_score": 0.005277527496218681
+  },
+  {
+   "path": "flickr_946.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.821829617023468,
+   "ela_coverage": 0.001926553672316384,
+   "ela_reliable": true,
+   "editloc_score": 0.006765923462808132
+  },
+  {
+   "path": "flickr_946.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9856410622596741,
+   "ela_coverage": 0.015333333333333332,
+   "ela_reliable": true,
+   "editloc_score": 0.00876616407185793
+  },
+  {
+   "path": "flickr_947.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9914257526397705,
+   "ela_coverage": 0.027347305389221557,
+   "ela_reliable": true,
+   "editloc_score": 0.019834069535136223
+  },
+  {
+   "path": "flickr_947.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9774801135063171,
+   "ela_coverage": 0.08272455089820359,
+   "ela_reliable": true,
+   "editloc_score": 0.7366734147071838
+  },
+  {
+   "path": "flickr_948.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9775704145431519,
+   "ela_coverage": 0.061781333333333334,
+   "ela_reliable": true,
+   "editloc_score": 0.3448747992515564
+  },
+  {
+   "path": "flickr_948.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9964274764060974,
+   "ela_coverage": 0.033632,
+   "ela_reliable": true,
+   "editloc_score": 0.1388060748577118
+  },
+  {
+   "path": "flickr_949.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9920245409011841,
+   "ela_coverage": 0.010096,
+   "ela_reliable": true,
+   "editloc_score": 0.03042282536625862
+  },
+  {
+   "path": "flickr_949.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9582555890083313,
+   "ela_coverage": 0.08051733333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.0021120188757777214
+  },
+  {
+   "path": "flickr_95.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.7389851808547974,
+   "ela_coverage": 0.06576533333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.1184946820139885
+  },
+  {
+   "path": "flickr_95.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.6915658116340637,
+   "ela_coverage": 0.04364266666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.5465628504753113
+  },
+  {
+   "path": "flickr_950.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9869716763496399,
+   "ela_coverage": 0.04485454545454545,
+   "ela_reliable": true,
+   "editloc_score": 0.9186160564422607
+  },
+  {
+   "path": "flickr_950.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.98301100730896,
+   "ela_coverage": 0.028606060606060607,
+   "ela_reliable": true,
+   "editloc_score": 0.7442659139633179
+  },
+  {
+   "path": "flickr_951.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9949542880058289,
+   "ela_coverage": 0.17106896551724138,
+   "ela_reliable": true,
+   "editloc_score": 0.0039458321407437325
+  },
+  {
+   "path": "flickr_951.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9966078996658325,
+   "ela_coverage": 0.1317783251231527,
+   "ela_reliable": true,
+   "editloc_score": 0.0012903227470815182
+  },
+  {
+   "path": "flickr_952.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9938669800758362,
+   "ela_coverage": 0.09654368932038834,
+   "ela_reliable": true,
+   "editloc_score": 0.0004512867599260062
+  },
+  {
+   "path": "flickr_952.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9814396500587463,
+   "ela_coverage": 0.07388349514563107,
+   "ela_reliable": true,
+   "editloc_score": 0.004266941454261541
+  },
+  {
+   "path": "flickr_953.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9839392900466919,
+   "ela_coverage": 0.17198695652173912,
+   "ela_reliable": true,
+   "editloc_score": 0.22445757687091827
+  },
+  {
+   "path": "flickr_953.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9836979508399963,
+   "ela_coverage": 0.18093478260869567,
+   "ela_reliable": true,
+   "editloc_score": 0.28043702244758606
+  },
+  {
+   "path": "flickr_954.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.7694993019104004,
+   "ela_coverage": 0.00010810810810810811,
+   "ela_reliable": true,
+   "editloc_score": 0.02850259095430374
+  },
+  {
+   "path": "flickr_954.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9071758389472961,
+   "ela_coverage": 0.014258258258258258,
+   "ela_reliable": true,
+   "editloc_score": 0.023622512817382812
+  },
+  {
+   "path": "flickr_955.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9798198342323303,
+   "ela_coverage": 0.015183183183183183,
+   "ela_reliable": true,
+   "editloc_score": 0.0014941990375518799
+  },
+  {
+   "path": "flickr_955.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9840008020401001,
+   "ela_coverage": 0.04029429429429429,
+   "ela_reliable": true,
+   "editloc_score": 0.015482467599213123
+  },
+  {
+   "path": "flickr_956.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9833412766456604,
+   "ela_coverage": 0.03535735735735736,
+   "ela_reliable": true,
+   "editloc_score": 0.0016479548066854477
+  },
+  {
+   "path": "flickr_956.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9984771609306335,
+   "ela_coverage": 0.12523123123123123,
+   "ela_reliable": true,
+   "editloc_score": 0.9996128678321838
+  },
+  {
+   "path": "flickr_957.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.7281832098960876,
+   "ela_coverage": 0.024,
+   "ela_reliable": true,
+   "editloc_score": 0.006589456461369991
+  },
+  {
+   "path": "flickr_957.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.997605562210083,
+   "ela_coverage": 0.08697066666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.03914794325828552
+  },
+  {
+   "path": "flickr_958.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.995614767074585,
+   "ela_coverage": 0.03164350453172205,
+   "ela_reliable": true,
+   "editloc_score": 0.00862651877105236
+  },
+  {
+   "path": "flickr_958.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9999967813491821,
+   "ela_coverage": 0.1131963746223565,
+   "ela_reliable": true,
+   "editloc_score": 0.010115002281963825
+  },
+  {
+   "path": "flickr_959.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9983855485916138,
+   "ela_coverage": 0.039621333333333335,
+   "ela_reliable": true,
+   "editloc_score": 0.06852655112743378
+  },
+  {
+   "path": "flickr_959.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9983764886856079,
+   "ela_coverage": 0.07581333333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.9544289708137512
+  },
+  {
+   "path": "flickr_96.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.7801773548126221,
+   "ela_coverage": 0.003529745042492918,
+   "ela_reliable": true,
+   "editloc_score": 0.02342827245593071
+  },
+  {
+   "path": "flickr_96.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9274676442146301,
+   "ela_coverage": 0.004940509915014164,
+   "ela_reliable": true,
+   "editloc_score": 0.9756175875663757
+  },
+  {
+   "path": "flickr_960.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9510181546211243,
+   "ela_coverage": 0.041555555555555554,
+   "ela_reliable": true,
+   "editloc_score": 0.13066796958446503
+  },
+  {
+   "path": "flickr_960.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9983532428741455,
+   "ela_coverage": 0.07974774774774775,
+   "ela_reliable": true,
+   "editloc_score": 0.026183275505900383
+  },
+  {
+   "path": "flickr_961.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9750170707702637,
+   "ela_coverage": 0.10171341463414633,
+   "ela_reliable": true,
+   "editloc_score": 0.0047035482712090015
+  },
+  {
+   "path": "flickr_961.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.992057740688324,
+   "ela_coverage": 0.0,
+   "ela_reliable": false,
+   "editloc_score": 0.04834803566336632
+  },
+  {
+   "path": "flickr_962.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9770814776420593,
+   "ela_coverage": 0.029786666666666666,
+   "ela_reliable": true,
+   "editloc_score": 0.19541186094284058
+  },
+  {
+   "path": "flickr_962.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9822142720222473,
+   "ela_coverage": 0.06346666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.5174161195755005
+  },
+  {
+   "path": "flickr_963.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9905374646186829,
+   "ela_coverage": 0.030293333333333332,
+   "ela_reliable": true,
+   "editloc_score": 0.031434353440999985
+  },
+  {
+   "path": "flickr_963.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9973293542861938,
+   "ela_coverage": 0.03221333333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.083133265376091
+  },
+  {
+   "path": "flickr_964.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9961444139480591,
+   "ela_coverage": 0.11730930930930931,
+   "ela_reliable": true,
+   "editloc_score": 0.001165347290225327
+  },
+  {
+   "path": "flickr_964.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9999014139175415,
+   "ela_coverage": 0.20567567567567568,
+   "ela_reliable": true,
+   "editloc_score": 0.00042810250306501985
+  },
+  {
+   "path": "flickr_965.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9832189679145813,
+   "ela_coverage": 0.26205027932960895,
+   "ela_reliable": true,
+   "editloc_score": 0.006509250961244106
+  },
+  {
+   "path": "flickr_965.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.999411940574646,
+   "ela_coverage": 0.3445139664804469,
+   "ela_reliable": true,
+   "editloc_score": 0.7567476034164429
+  },
+  {
+   "path": "flickr_966.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9866190552711487,
+   "ela_coverage": 0.0030666666666666668,
+   "ela_reliable": true,
+   "editloc_score": 0.19545669853687286
+  },
+  {
+   "path": "flickr_966.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9997257590293884,
+   "ela_coverage": 0.07931733333333334,
+   "ela_reliable": true,
+   "editloc_score": 0.30009132623672485
+  },
+  {
+   "path": "flickr_967.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9742251038551331,
+   "ela_coverage": 0.012357333333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.0012658986961469054
+  },
+  {
+   "path": "flickr_967.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9937467575073242,
+   "ela_coverage": 0.052538666666666664,
+   "ela_reliable": true,
+   "editloc_score": 0.05230840668082237
+  },
+  {
+   "path": "flickr_968.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9435821175575256,
+   "ela_coverage": 0.0038318318318318317,
+   "ela_reliable": true,
+   "editloc_score": 0.5606846809387207
+  },
+  {
+   "path": "flickr_968.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9314450621604919,
+   "ela_coverage": 0.002228228228228228,
+   "ela_reliable": true,
+   "editloc_score": 0.2539181709289551
+  },
+  {
+   "path": "flickr_969.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.940453052520752,
+   "ela_coverage": 0.03448648648648649,
+   "ela_reliable": true,
+   "editloc_score": 0.01947602815926075
+  },
+  {
+   "path": "flickr_969.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9877655506134033,
+   "ela_coverage": 0.022036036036036037,
+   "ela_reliable": true,
+   "editloc_score": 0.07429637759923935
+  },
+  {
+   "path": "flickr_97.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9943268895149231,
+   "ela_coverage": 0.27016,
+   "ela_reliable": true,
+   "editloc_score": 0.001259072800166905
+  },
+  {
+   "path": "flickr_97.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9931435585021973,
+   "ela_coverage": 0.29825066666666666,
+   "ela_reliable": true,
+   "editloc_score": 0.3526584804058075
+  },
+  {
+   "path": "flickr_970.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9692273139953613,
+   "ela_coverage": 0.01357593123209169,
+   "ela_reliable": true,
+   "editloc_score": 0.01297858078032732
+  },
+  {
+   "path": "flickr_970.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9841724634170532,
+   "ela_coverage": 0.02110028653295129,
+   "ela_reliable": true,
+   "editloc_score": 0.012986830435693264
+  },
+  {
+   "path": "flickr_971.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9633582830429077,
+   "ela_coverage": 0.053592814371257486,
+   "ela_reliable": true,
+   "editloc_score": 0.13819091022014618
+  },
+  {
+   "path": "flickr_971.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9995734095573425,
+   "ela_coverage": 0.0770059880239521,
+   "ela_reliable": true,
+   "editloc_score": 0.011211955919861794
+  },
+  {
+   "path": "flickr_972.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9925528168678284,
+   "ela_coverage": 0.3458258258258258,
+   "ela_reliable": true,
+   "editloc_score": 0.0010972259333357215
+  },
+  {
+   "path": "flickr_972.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9687249660491943,
+   "ela_coverage": 0.2542822822822823,
+   "ela_reliable": true,
+   "editloc_score": 0.002327756956219673
+  },
+  {
+   "path": "flickr_973.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.975286066532135,
+   "ela_coverage": 0.021814102564102565,
+   "ela_reliable": true,
+   "editloc_score": 0.0021503721363842487
+  },
+  {
+   "path": "flickr_973.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9832568764686584,
+   "ela_coverage": 0.03637179487179487,
+   "ela_reliable": true,
+   "editloc_score": 0.01018028985708952
+  },
+  {
+   "path": "flickr_974.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.8938701748847961,
+   "ela_coverage": 0.007836298932384342,
+   "ela_reliable": true,
+   "editloc_score": 0.007582840975373983
+  },
+  {
+   "path": "flickr_974.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9519003033638,
+   "ela_coverage": 0.018854092526690392,
+   "ela_reliable": true,
+   "editloc_score": 0.10482248663902283
+  },
+  {
+   "path": "flickr_975.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9959943294525146,
+   "ela_coverage": 0.01448,
+   "ela_reliable": true,
+   "editloc_score": 0.001257710624486208
+  },
+  {
+   "path": "flickr_975.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9831726551055908,
+   "ela_coverage": 0.06992,
+   "ela_reliable": true,
+   "editloc_score": 0.4120716154575348
+  },
+  {
+   "path": "flickr_976.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.8633130192756653,
+   "ela_coverage": 0.1777057057057057,
+   "ela_reliable": true,
+   "editloc_score": 0.02160950005054474
+  },
+  {
+   "path": "flickr_976.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9922475814819336,
+   "ela_coverage": 0.161009009009009,
+   "ela_reliable": true,
+   "editloc_score": 0.035308465361595154
+  },
+  {
+   "path": "flickr_977.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9959434866905212,
+   "ela_coverage": 0.005098666666666666,
+   "ela_reliable": true,
+   "editloc_score": 0.0006221448420546949
+  },
+  {
+   "path": "flickr_977.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9959434866905212,
+   "ela_coverage": 0.008832,
+   "ela_reliable": true,
+   "editloc_score": 0.02328607253730297
+  },
+  {
+   "path": "flickr_978.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9981386661529541,
+   "ela_coverage": 0.015194029850746268,
+   "ela_reliable": true,
+   "editloc_score": 0.023417890071868896
+  },
+  {
+   "path": "flickr_978.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9964524507522583,
+   "ela_coverage": 0.05016915422885572,
+   "ela_reliable": true,
+   "editloc_score": 0.03278900682926178
+  },
+  {
+   "path": "flickr_979.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9835482239723206,
+   "ela_coverage": 0.10964606741573034,
+   "ela_reliable": true,
+   "editloc_score": 0.00013782642781734467
+  },
+  {
+   "path": "flickr_979.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9922606348991394,
+   "ela_coverage": 0.14398314606741572,
+   "ela_reliable": true,
+   "editloc_score": 0.00015800354594830424
+  },
+  {
+   "path": "flickr_98.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.972652792930603,
+   "ela_coverage": 0.008691489361702128,
+   "ela_reliable": true,
+   "editloc_score": 0.6289036870002747
+  },
+  {
+   "path": "flickr_98.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9805176854133606,
+   "ela_coverage": 0.018446808510638298,
+   "ela_reliable": true,
+   "editloc_score": 0.9706199169158936
+  },
+  {
+   "path": "flickr_980.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9956592917442322,
+   "ela_coverage": 0.208784,
+   "ela_reliable": true,
+   "editloc_score": 0.0057388050481677055
+  },
+  {
+   "path": "flickr_980.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9593018293380737,
+   "ela_coverage": 0.11405866666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.22499123215675354
+  },
+  {
+   "path": "flickr_981.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9901447296142578,
+   "ela_coverage": 0.05269069069069069,
+   "ela_reliable": true,
+   "editloc_score": 0.029809389263391495
+  },
+  {
+   "path": "flickr_981.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9975979924201965,
+   "ela_coverage": 0.08097897897897897,
+   "ela_reliable": true,
+   "editloc_score": 0.02037794142961502
+  },
+  {
+   "path": "flickr_982.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9881783127784729,
+   "ela_coverage": 0.09776576576576576,
+   "ela_reliable": true,
+   "editloc_score": 0.8269195556640625
+  },
+  {
+   "path": "flickr_982.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9881783127784729,
+   "ela_coverage": 0.09423423423423423,
+   "ela_reliable": true,
+   "editloc_score": 0.9554196000099182
+  },
+  {
+   "path": "flickr_983.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9811176657676697,
+   "ela_coverage": 0.000237467018469657,
+   "ela_reliable": true,
+   "editloc_score": 0.006723705679178238
+  },
+  {
+   "path": "flickr_983.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9964454770088196,
+   "ela_coverage": 0.004775725593667546,
+   "ela_reliable": true,
+   "editloc_score": 0.010185466147959232
+  },
+  {
+   "path": "flickr_984.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9533893465995789,
+   "ela_coverage": 0.0275688622754491,
+   "ela_reliable": true,
+   "editloc_score": 0.005935828201472759
+  },
+  {
+   "path": "flickr_984.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9950990080833435,
+   "ela_coverage": 0.09302395209580838,
+   "ela_reliable": true,
+   "editloc_score": 0.008864209987223148
+  },
+  {
+   "path": "flickr_985.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9993667006492615,
+   "ela_coverage": 0.046144,
+   "ela_reliable": true,
+   "editloc_score": 0.5278666615486145
+  },
+  {
+   "path": "flickr_985.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9962581396102905,
+   "ela_coverage": 0.070624,
+   "ela_reliable": true,
+   "editloc_score": 0.12067534029483795
+  },
+  {
+   "path": "flickr_986.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.8287484645843506,
+   "ela_coverage": 0.0008746666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.0015536745777353644
+  },
+  {
+   "path": "flickr_986.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.8287484645843506,
+   "ela_coverage": 0.0008586666666666666,
+   "ela_reliable": true,
+   "editloc_score": 0.003972084727138281
+  },
+  {
+   "path": "flickr_987.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.6174169182777405,
+   "ela_coverage": 0.0010666666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.001857105758972466
+  },
+  {
+   "path": "flickr_987.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.7670222520828247,
+   "ela_coverage": 0.004357333333333334,
+   "ela_reliable": true,
+   "editloc_score": 0.988236129283905
+  },
+  {
+   "path": "flickr_988.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9529122114181519,
+   "ela_coverage": 0.10376533333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.005418258719146252
+  },
+  {
+   "path": "flickr_988.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9689303040504456,
+   "ela_coverage": 0.15117333333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.0036604220513254404
+  },
+  {
+   "path": "flickr_989.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9618412256240845,
+   "ela_coverage": 0.01229,
+   "ela_reliable": true,
+   "editloc_score": 0.5247827768325806
+  },
+  {
+   "path": "flickr_989.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9858384728431702,
+   "ela_coverage": 0.040305,
+   "ela_reliable": true,
+   "editloc_score": 0.5100101232528687
+  },
+  {
+   "path": "flickr_99.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9985656142234802,
+   "ela_coverage": 0.015077844311377245,
+   "ela_reliable": true,
+   "editloc_score": 0.06826850026845932
+  },
+  {
+   "path": "flickr_99.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9998164772987366,
+   "ela_coverage": 0.0397125748502994,
+   "ela_reliable": true,
+   "editloc_score": 0.08712312579154968
+  },
+  {
+   "path": "flickr_990.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9389665722846985,
+   "ela_coverage": 0.09603603603603604,
+   "ela_reliable": true,
+   "editloc_score": 0.00022286595776677132
+  },
+  {
+   "path": "flickr_990.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9476279020309448,
+   "ela_coverage": 0.07344144144144144,
+   "ela_reliable": true,
+   "editloc_score": 0.9987975358963013
+  },
+  {
+   "path": "flickr_991.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9899527430534363,
+   "ela_coverage": 0.004218666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.005156884901225567
+  },
+  {
+   "path": "flickr_991.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9871628880500793,
+   "ela_coverage": 0.017578666666666666,
+   "ela_reliable": true,
+   "editloc_score": 0.010695845820009708
+  },
+  {
+   "path": "flickr_992.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9938434362411499,
+   "ela_coverage": 0.05890666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.021744610741734505
+  },
+  {
+   "path": "flickr_992.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9928886294364929,
+   "ela_coverage": 0.192736,
+   "ela_reliable": true,
+   "editloc_score": 0.025695811957120895
+  },
+  {
+   "path": "flickr_993.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9734840989112854,
+   "ela_coverage": 0.06053092783505155,
+   "ela_reliable": true,
+   "editloc_score": 0.9950976967811584
+  },
+  {
+   "path": "flickr_993.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9043573141098022,
+   "ela_coverage": 0.02236082474226804,
+   "ela_reliable": true,
+   "editloc_score": 0.8586205840110779
+  },
+  {
+   "path": "flickr_994.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.8727796077728271,
+   "ela_coverage": 0.0,
+   "ela_reliable": true,
+   "editloc_score": 0.006061783991754055
+  },
+  {
+   "path": "flickr_994.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9763392210006714,
+   "ela_coverage": 0.003728,
+   "ela_reliable": true,
+   "editloc_score": 0.00984110776335001
+  },
+  {
+   "path": "flickr_995.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.7766246795654297,
+   "ela_coverage": 0.004508982035928144,
+   "ela_reliable": true,
+   "editloc_score": 0.013220302760601044
+  },
+  {
+   "path": "flickr_995.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.8488004803657532,
+   "ela_coverage": 0.0016467065868263472,
+   "ela_reliable": true,
+   "editloc_score": 0.015121180564165115
+  },
+  {
+   "path": "flickr_996.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9939959049224854,
+   "ela_coverage": 0.050645333333333334,
+   "ela_reliable": true,
+   "editloc_score": 0.03495289012789726
+  },
+  {
+   "path": "flickr_996.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.984439492225647,
+   "ela_coverage": 0.03682133333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.022716043516993523
+  },
+  {
+   "path": "flickr_997.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9990460276603699,
+   "ela_coverage": 0.08157851239669421,
+   "ela_reliable": true,
+   "editloc_score": 0.9563742280006409
+  },
+  {
+   "path": "flickr_997.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9979414343833923,
+   "ela_coverage": 0.11459917355371901,
+   "ela_reliable": true,
+   "editloc_score": 0.7870636582374573
+  },
+  {
+   "path": "flickr_998.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9789806604385376,
+   "ela_coverage": 0.08541741741741742,
+   "ela_reliable": true,
+   "editloc_score": 0.00012856133980676532
+  },
+  {
+   "path": "flickr_998.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9826260805130005,
+   "ela_coverage": 0.03866666666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.0005457027582451701
+  },
+  {
+   "path": "flickr_999.png",
+   "label": 0,
+   "test_photo": false,
+   "ela_max_window": 0.9964619278907776,
+   "ela_coverage": 0.23733333333333334,
+   "ela_reliable": true,
+   "editloc_score": 0.6019924879074097
+  },
+  {
+   "path": "flickr_999.png",
+   "label": 1,
+   "test_photo": false,
+   "ela_max_window": 0.9999829530715942,
+   "ela_coverage": 0.3946613333333333,
+   "ela_reliable": true,
+   "editloc_score": 0.7932232022285461
+  },
+  {
+   "path": "image 2.png",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9216158986091614,
+   "ela_coverage": 0.10462200629310205,
+   "ela_reliable": true,
+   "editloc_score": 0.0705830380320549
+  },
+  {
+   "path": "image 2.png",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9903898239135742,
+   "ela_coverage": 0.1569427914635538,
+   "ela_reliable": true,
+   "editloc_score": 0.9487313032150269
+  },
+  {
+   "path": "images.png",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.7744585275650024,
+   "ela_coverage": 0.002082211452162987,
+   "ela_reliable": true,
+   "editloc_score": 0.3368584215641022
+  },
+  {
+   "path": "images.png",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9996919631958008,
+   "ela_coverage": 0.09181312315399554,
+   "ela_reliable": true,
+   "editloc_score": 0.24451419711112976
+  },
+  {
+   "path": "4718965-1044821413.webp",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9751035571098328,
+   "ela_coverage": 0.1366843470061292,
+   "ela_reliable": true,
+   "editloc_score": 0.03664298728108406
+  },
+  {
+   "path": "4718965-1044821413.webp",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9751035571098328,
+   "ela_coverage": 0.04848656294200849,
+   "ela_reliable": true,
+   "editloc_score": 0.7153807282447815
+  },
+  {
+   "path": "images (1).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9830999374389648,
+   "ela_coverage": 0.15447288824790176,
+   "ela_reliable": true,
+   "editloc_score": 0.9834375381469727
+  },
+  {
+   "path": "images (1).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9977759718894958,
+   "ela_coverage": 0.07019810508182601,
+   "ela_reliable": true,
+   "editloc_score": 0.9809792041778564
+  },
+  {
+   "path": "images (3).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9937353730201721,
+   "ela_coverage": 0.3654319875030041,
+   "ela_reliable": true,
+   "editloc_score": 0.9784631133079529
+  },
+  {
+   "path": "images (3).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9933556318283081,
+   "ela_coverage": 0.17473263638548425,
+   "ela_reliable": true,
+   "editloc_score": 0.9071394801139832
+  },
+  {
+   "path": "images (8).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.8857619166374207,
+   "ela_coverage": 0.0858796484992745,
+   "ela_reliable": true,
+   "editloc_score": 0.008239085786044598
+  },
+  {
+   "path": "images (8).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.8956567049026489,
+   "ela_coverage": 0.11385623685540538,
+   "ela_reliable": true,
+   "editloc_score": 0.9998005032539368
+  },
+  {
+   "path": "images.png",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9944140911102295,
+   "ela_coverage": 0.40727402969523313,
+   "ela_reliable": true,
+   "editloc_score": 0.00012067816714989021
+  },
+  {
+   "path": "images.png",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9954517483711243,
+   "ela_coverage": 0.4662900494920552,
+   "ela_reliable": true,
+   "editloc_score": 0.033904023468494415
+  },
+  {
+   "path": "images (1).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9844412803649902,
+   "ela_coverage": 0.0,
+   "ela_reliable": false,
+   "editloc_score": 0.20380766689777374
+  },
+  {
+   "path": "images (1).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9771248698234558,
+   "ela_coverage": 0.3932377082619409,
+   "ela_reliable": true,
+   "editloc_score": 0.9497146010398865
+  },
+  {
+   "path": "images.jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9707667231559753,
+   "ela_coverage": 0.005778969901062469,
+   "ela_reliable": true,
+   "editloc_score": 0.25066202878952026
+  },
+  {
+   "path": "images.jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9966849684715271,
+   "ela_coverage": 0.07450661758947451,
+   "ela_reliable": true,
+   "editloc_score": 0.9527310132980347
+  },
+  {
+   "path": "052025494541357.webp",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9863998889923096,
+   "ela_coverage": 0.2000590277777778,
+   "ela_reliable": true,
+   "editloc_score": 0.046915680170059204
+  },
+  {
+   "path": "052025494541357.webp",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.988132894039154,
+   "ela_coverage": 0.22172916666666667,
+   "ela_reliable": true,
+   "editloc_score": 0.09770749509334564
+  },
+  {
+   "path": "916ff6b139f2fb5c293a317d365e0dd7.jpg",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9976028800010681,
+   "ela_coverage": 0.0,
+   "ela_reliable": true,
+   "editloc_score": 0.8419941067695618
+  },
+  {
+   "path": "916ff6b139f2fb5c293a317d365e0dd7.jpg",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9905763864517212,
+   "ela_coverage": 0.06868312757201646,
+   "ela_reliable": true,
+   "editloc_score": 0.9798245429992676
+  },
+  {
+   "path": "images (1).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9353932738304138,
+   "ela_coverage": 0.00019902445390626274,
+   "ela_reliable": true,
+   "editloc_score": 0.10201413929462433
+  },
+  {
+   "path": "images (1).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9353932738304138,
+   "ela_coverage": 0.10913065465994551,
+   "ela_reliable": true,
+   "editloc_score": 0.5968727469444275
+  },
+  {
+   "path": "images (3).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.3779423236846924,
+   "ela_coverage": 2.9296875e-05,
+   "ela_reliable": true,
+   "editloc_score": 0.009350641630589962
+  },
+  {
+   "path": "images (3).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9958569407463074,
+   "ela_coverage": 0.12771158854166667,
+   "ela_reliable": true,
+   "editloc_score": 0.8882433176040649
+  },
+  {
+   "path": "images (5).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.6874715685844421,
+   "ela_coverage": 0.008763264707320651,
+   "ela_reliable": true,
+   "editloc_score": 0.0037938845343887806
+  },
+  {
+   "path": "images (5).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9998369216918945,
+   "ela_coverage": 0.16136078373840612,
+   "ela_reliable": true,
+   "editloc_score": 0.005169060081243515
+  },
+  {
+   "path": "images (6).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.47555309534072876,
+   "ela_coverage": 0.014038176275938515,
+   "ela_reliable": true,
+   "editloc_score": 0.08291494101285934
+  },
+  {
+   "path": "images (6).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9883447885513306,
+   "ela_coverage": 0.04377720181915986,
+   "ela_reliable": true,
+   "editloc_score": 0.14233092963695526
+  },
+  {
+   "path": "attock_full_history.webp.webp",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.26187971234321594,
+   "ela_coverage": 0.00767,
+   "ela_reliable": true,
+   "editloc_score": 0.011449999175965786
+  },
+  {
+   "path": "attock_full_history.webp.webp",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.992617666721344,
+   "ela_coverage": 0.048805,
+   "ela_reliable": true,
+   "editloc_score": 0.14300088584423065
+  },
+  {
+   "path": "images (1).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9984873533248901,
+   "ela_coverage": 0.04133883300454864,
+   "ela_reliable": true,
+   "editloc_score": 0.009014923125505447
+  },
+  {
+   "path": "images (1).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9922956228256226,
+   "ela_coverage": 0.10142328447755841,
+   "ela_reliable": true,
+   "editloc_score": 0.00715210847556591
+  },
+  {
+   "path": "images (5).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9896447658538818,
+   "ela_coverage": 0.014350358758968975,
+   "ela_reliable": true,
+   "editloc_score": 0.06497171521186829
+  },
+  {
+   "path": "images (5).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9919038414955139,
+   "ela_coverage": 0.02922573064326608,
+   "ela_reliable": true,
+   "editloc_score": 0.5337416529655457
+  },
+  {
+   "path": "images.jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9854959845542908,
+   "ela_coverage": 0.45531031031031033,
+   "ela_reliable": true,
+   "editloc_score": 0.3384474515914917
+  },
+  {
+   "path": "images.jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9891420602798462,
+   "ela_coverage": 0.47297797797797797,
+   "ela_reliable": true,
+   "editloc_score": 0.4102827310562134
+  },
+  {
+   "path": "img.jpg",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9974554181098938,
+   "ela_coverage": 0.040973565441650546,
+   "ela_reliable": true,
+   "editloc_score": 0.007416491862386465
+  },
+  {
+   "path": "img.jpg",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.999942421913147,
+   "ela_coverage": 0.023420373952288846,
+   "ela_reliable": true,
+   "editloc_score": 0.011776849627494812
+  },
+  {
+   "path": "3b12ccc3-7368-4444-9e1e-5d3dc655fa6b.jpg",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9997339844703674,
+   "ela_coverage": 0.0,
+   "ela_reliable": false,
+   "editloc_score": 0.008963346481323242
+  },
+  {
+   "path": "3b12ccc3-7368-4444-9e1e-5d3dc655fa6b.jpg",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9999144077301025,
+   "ela_coverage": 0.4991473735089789,
+   "ela_reliable": true,
+   "editloc_score": 0.1426786333322525
+  },
+  {
+   "path": "Capture.PNG",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9930675029754639,
+   "ela_coverage": 0.32800323935277303,
+   "ela_reliable": true,
+   "editloc_score": 0.0043206531554460526
+  },
+  {
+   "path": "Capture.PNG",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9983692765235901,
+   "ela_coverage": 0.23992126871074831,
+   "ela_reliable": true,
+   "editloc_score": 0.005452780053019524
+  },
+  {
+   "path": "images (1).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9757275581359863,
+   "ela_coverage": 0.01829238469439327,
+   "ela_reliable": true,
+   "editloc_score": 0.012918107211589813
+  },
+  {
+   "path": "images (1).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.992108166217804,
+   "ela_coverage": 0.023636630418833657,
+   "ela_reliable": true,
+   "editloc_score": 0.0068573905155062675
+  },
+  {
+   "path": "images.jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9633250832557678,
+   "ela_coverage": 0.20835384841123628,
+   "ela_reliable": true,
+   "editloc_score": 0.016983892768621445
+  },
+  {
+   "path": "images.jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9888581037521362,
+   "ela_coverage": 0.24217356571074555,
+   "ela_reliable": true,
+   "editloc_score": 0.022044530138373375
+  },
+  {
+   "path": "Karachi-Katchi-abadi.jpg",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.780380368232727,
+   "ela_coverage": 0.0,
+   "ela_reliable": true,
+   "editloc_score": 0.8851016163825989
+  },
+  {
+   "path": "Karachi-Katchi-abadi.jpg",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.8945050239562988,
+   "ela_coverage": 0.02860839697514226,
+   "ela_reliable": true,
+   "editloc_score": 0.9516662955284119
+  },
+  {
+   "path": "scaled-507x350-46.jpg",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9217517971992493,
+   "ela_coverage": 0.029918286841363766,
+   "ela_reliable": true,
+   "editloc_score": 0.006621245760470629
+  },
+  {
+   "path": "scaled-507x350-46.jpg",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9217517971992493,
+   "ela_coverage": 0.030228233305156383,
+   "ela_reliable": true,
+   "editloc_score": 0.004670333582907915
+  },
+  {
+   "path": "shutterstock-1142697176.jpg",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9770986437797546,
+   "ela_coverage": 0.193936,
+   "ela_reliable": true,
+   "editloc_score": 0.0074021099135279655
+  },
+  {
+   "path": "shutterstock-1142697176.jpg",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9915409684181213,
+   "ela_coverage": 0.145956,
+   "ela_reliable": true,
+   "editloc_score": 0.9999775886535645
+  },
+  {
+   "path": "0594a328d02a8670fc6a98779c4db9e5.jpg",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9178734421730042,
+   "ela_coverage": 0.2916438802083333,
+   "ela_reliable": true,
+   "editloc_score": 0.006475504022091627
+  },
+  {
+   "path": "0594a328d02a8670fc6a98779c4db9e5.jpg",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9980337023735046,
+   "ela_coverage": 0.26970703125,
+   "ela_reliable": true,
+   "editloc_score": 0.9968429803848267
+  },
+  {
+   "path": "image.png",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9990116357803345,
+   "ela_coverage": 0.07469643556600078,
+   "ela_reliable": true,
+   "editloc_score": 0.13154661655426025
+  },
+  {
+   "path": "image.png",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9934065341949463,
+   "ela_coverage": 0.04924924924924925,
+   "ela_reliable": true,
+   "editloc_score": 0.007417818997055292
+  },
+  {
+   "path": "images (1).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.8261602520942688,
+   "ela_coverage": 0.0,
+   "ela_reliable": true,
+   "editloc_score": 0.7597073912620544
+  },
+  {
+   "path": "images (1).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.988331139087677,
+   "ela_coverage": 0.0,
+   "ela_reliable": true,
+   "editloc_score": 0.9142560362815857
+  },
+  {
+   "path": "images.jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9749503135681152,
+   "ela_coverage": 0.06359293737874366,
+   "ela_reliable": true,
+   "editloc_score": 0.0028007046785205603
+  },
+  {
+   "path": "images.jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9672583341598511,
+   "ela_coverage": 0.06923390449483999,
+   "ela_reliable": true,
+   "editloc_score": 0.007530761417001486
+  },
+  {
+   "path": "b8dd3961b675452ecc3f4ffe0e97aede.jpg",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9621904492378235,
+   "ela_coverage": 0.011381259342301943,
+   "ela_reliable": true,
+   "editloc_score": 0.007838941179215908
+  },
+  {
+   "path": "b8dd3961b675452ecc3f4ffe0e97aede.jpg",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9273189902305603,
+   "ela_coverage": 0.012793114723467863,
+   "ela_reliable": true,
+   "editloc_score": 0.00979562196880579
+  },
+  {
+   "path": "images (2).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.8978061079978943,
+   "ela_coverage": 0.11231393775372124,
+   "ela_reliable": true,
+   "editloc_score": 0.01144450530409813
+  },
+  {
+   "path": "images (2).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9928231239318848,
+   "ela_coverage": 0.15723625218057616,
+   "ela_reliable": true,
+   "editloc_score": 0.9849963188171387
+  },
+  {
+   "path": "images.jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.980575680732727,
+   "ela_coverage": 0.24411593854535985,
+   "ela_reliable": true,
+   "editloc_score": 0.8305602073669434
+  },
+  {
+   "path": "images.jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9408478736877441,
+   "ela_coverage": 0.24829237025018527,
+   "ela_reliable": true,
+   "editloc_score": 0.6980718374252319
+  },
+  {
+   "path": "gettyimages-2279876149-612x612.jpg",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.7648118734359741,
+   "ela_coverage": 0.03378908753043701,
+   "ela_reliable": true,
+   "editloc_score": 0.1408013105392456
+  },
+  {
+   "path": "gettyimages-2279876149-612x612.jpg",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9107719659805298,
+   "ela_coverage": 0.02669245802896322,
+   "ela_reliable": true,
+   "editloc_score": 0.09938842058181763
+  },
+  {
+   "path": "image.png",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.8790618777275085,
+   "ela_coverage": 0.11307996212492245,
+   "ela_reliable": true,
+   "editloc_score": 0.11575859785079956
+  },
+  {
+   "path": "image.png",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9341133832931519,
+   "ela_coverage": 0.12472654847030398,
+   "ela_reliable": true,
+   "editloc_score": 0.9988344311714172
+  },
+  {
+   "path": "images (2).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9753134846687317,
+   "ela_coverage": 0.04888671875,
+   "ela_reliable": true,
+   "editloc_score": 0.03592647239565849
+  },
+  {
+   "path": "images (2).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9998243451118469,
+   "ela_coverage": 0.075458984375,
+   "ela_reliable": true,
+   "editloc_score": 0.9890176057815552
+  },
+  {
+   "path": "Rawalakot,_Azad_Kashmir,_Pakistan.jpg.webp",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.8802950382232666,
+   "ela_coverage": 0.32578125,
+   "ela_reliable": true,
+   "editloc_score": 0.0035822917707264423
+  },
+  {
+   "path": "Rawalakot,_Azad_Kashmir,_Pakistan.jpg.webp",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9830091595649719,
+   "ela_coverage": 0.31328993055555554,
+   "ela_reliable": true,
+   "editloc_score": 0.9879222512245178
+  },
+  {
+   "path": "1840d1ee1d3c7dabf763302313f22111.jpg",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9958613514900208,
+   "ela_coverage": 0.08458188657407407,
+   "ela_reliable": true,
+   "editloc_score": 0.03346560150384903
+  },
+  {
+   "path": "1840d1ee1d3c7dabf763302313f22111.jpg",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.998184859752655,
+   "ela_coverage": 0.09851707175925926,
+   "ela_reliable": true,
+   "editloc_score": 0.025760984048247337
+  },
+  {
+   "path": "images (2).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9910765886306763,
+   "ela_coverage": 0.04900833151410688,
+   "ela_reliable": true,
+   "editloc_score": 0.7573602199554443
+  },
+  {
+   "path": "images (2).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.990368664264679,
+   "ela_coverage": 0.05109039546181742,
+   "ela_reliable": true,
+   "editloc_score": 0.8319689631462097
+  },
+  {
+   "path": "images (4).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9978134632110596,
+   "ela_coverage": 0.08662856621528275,
+   "ela_reliable": true,
+   "editloc_score": 0.014552836306393147
+  },
+  {
+   "path": "images (4).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9984933137893677,
+   "ela_coverage": 0.06399637676437238,
+   "ela_reliable": true,
+   "editloc_score": 0.9973216652870178
+  },
+  {
+   "path": "images (7).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9909232258796692,
+   "ela_coverage": 0.1306732668316708,
+   "ela_reliable": true,
+   "editloc_score": 0.025597257539629936
+  },
+  {
+   "path": "images (7).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9999594688415527,
+   "ela_coverage": 0.17072426810670266,
+   "ela_reliable": true,
+   "editloc_score": 0.14008136093616486
+  },
+  {
+   "path": "images 333.jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.813178300857544,
+   "ela_coverage": 0.005233897625964139,
+   "ela_reliable": true,
+   "editloc_score": 0.07344252616167068
+  },
+  {
+   "path": "images 333.jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.584294855594635,
+   "ela_coverage": 0.001252128618651708,
+   "ela_reliable": true,
+   "editloc_score": 0.07001621276140213
+  },
+  {
+   "path": "images.jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9953824877738953,
+   "ela_coverage": 0.0036022767981530868,
+   "ela_reliable": true,
+   "editloc_score": 0.1859760284423828
+  },
+  {
+   "path": "images.jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9899617433547974,
+   "ela_coverage": 0.010647613740397245,
+   "ela_reliable": true,
+   "editloc_score": 0.07725629210472107
+  },
+  {
+   "path": "stock-photo-a-view-from-saddar-bazar-of-peshawar-kpk-pakistan-on-rd-january-696705439.jpg",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.967307448387146,
+   "ela_coverage": 0.04741506556877097,
+   "ela_reliable": true,
+   "editloc_score": 0.0034651781897991896
+  },
+  {
+   "path": "stock-photo-a-view-from-saddar-bazar-of-peshawar-kpk-pakistan-on-rd-january-696705439.jpg",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.967307448387146,
+   "ela_coverage": 0.04405550472705093,
+   "ela_reliable": true,
+   "editloc_score": 0.9999830722808838
+  },
+  {
+   "path": "aerial-view-of-a-dense-urban-street-with-many-people-walking-traditional-buildings-and-shops-in-rawalpindi-punjab-pakistan-3FP242Y.jpg",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9837667942047119,
+   "ela_coverage": 0.05232780817508851,
+   "ela_reliable": true,
+   "editloc_score": 0.04357953369617462
+  },
+  {
+   "path": "aerial-view-of-a-dense-urban-street-with-many-people-walking-traditional-buildings-and-shops-in-rawalpindi-punjab-pakistan-3FP242Y.jpg",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9837667942047119,
+   "ela_coverage": 0.05501126488574187,
+   "ela_reliable": true,
+   "editloc_score": 0.9999033212661743
+  },
+  {
+   "path": "aerial-view-of-multan-cityscape-with-historic-buildings-and-bustling-marketplace-punjab-pakistan-AAEF37218.jpg",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9988816380500793,
+   "ela_coverage": 0.001778579085859078,
+   "ela_reliable": true,
+   "editloc_score": 0.025360047817230225
+  },
+  {
+   "path": "aerial-view-of-multan-cityscape-with-historic-buildings-and-bustling-marketplace-punjab-pakistan-AAEF37218.jpg",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9988816380500793,
+   "ela_coverage": 0.009684728583958678,
+   "ela_reliable": true,
+   "editloc_score": 0.019388191401958466
+  },
+  {
+   "path": "images (2).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.8172878623008728,
+   "ela_coverage": 0.0046223342788108,
+   "ela_reliable": true,
+   "editloc_score": 0.032487902790308
+  },
+  {
+   "path": "images (2).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9739563465118408,
+   "ela_coverage": 0.008379231511913516,
+   "ela_reliable": true,
+   "editloc_score": 0.02382613904774189
+  },
+  {
+   "path": "images (3).jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9789755940437317,
+   "ela_coverage": 0.00068359375,
+   "ela_reliable": true,
+   "editloc_score": 0.10065373033285141
+  },
+  {
+   "path": "images (3).jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9930394291877747,
+   "ela_coverage": 0.005081380208333333,
+   "ela_reliable": true,
+   "editloc_score": 0.9705207943916321
+  },
+  {
+   "path": "image.jfif",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.6469135284423828,
+   "ela_coverage": 0.0,
+   "ela_reliable": true,
+   "editloc_score": 0.012246286496520042
+  },
+  {
+   "path": "image.jfif",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9687942266464233,
+   "ela_coverage": 0.06547169811320755,
+   "ela_reliable": true,
+   "editloc_score": 0.053406234830617905
+  },
+  {
+   "path": "image.png",
+   "label": 0,
+   "test_photo": true,
+   "ela_max_window": 0.9935539960861206,
+   "ela_coverage": 0.0019172766845460326,
+   "ela_reliable": true,
+   "editloc_score": 0.2343599498271942
+  },
+  {
+   "path": "image.png",
+   "label": 1,
+   "test_photo": true,
+   "ela_max_window": 0.9912001490592957,
+   "ela_coverage": 0.0,
+   "ela_reliable": true,
+   "editloc_score": 0.9831083416938782
+  }
+ ],
+ "ela_max_window": {
+  "auc": 0.6269894309546793,
+  "threshold_5pct": 0.9984873533248901,
+  "spliced_caught_at_5pct": 0.10945273631840796
+ },
+ "editloc_score": {
+  "auc": 0.6588945818172818,
+  "threshold_5pct": 0.8419941067695618,
+  "spliced_caught_at_5pct": 0.22388059701492538,
+  "current_threshold": 0.88,
+  "genuine_flagged_now": 0.04975124378109453,
+  "spliced_caught_now": 0.21890547263681592
+ },
+ "ela_card_flagged_now": {
+  "genuine": 0.7661691542288557,
+  "spliced": 0.900497512437811
+ },
+ "ela_real_photo_threshold": 0.998,
+ "note": "Real-photo calibration (tools/calibrate_localisers.py): at its trained scan threshold of 0.5, the ELA card flagged 77% of 201 genuine photos. A window threshold of 0.998 flags about 7% of them (16% of spliced copies caught); with EDIT-LOC at 0.88 the two together flag 11% of genuine photos and 35% of splices."
+}

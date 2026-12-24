@@ -1,0 +1,46 @@
+PAKGEO // GAP X3 - forensic image analysis and Pakistan geolocation
+=====================================================================
+
+RUN
+  1. Copy this whole folder to the machine (keep the folder structure as is).
+  2. Open PAKGEO\ and double-click PAKGEO.exe.
+     First start takes 20-40 s while the models load.
+  3. NEW ANALYSIS -> SELECT MEDIA -> RUN FORENSIC ANALYSIS.
+
+REQUIREMENTS
+  - Windows 10 or 11, 64-bit, 8 GB RAM or more.
+  - Microsoft Edge WebView2 runtime (already on Windows 11 and updated Windows 10).
+    If the window stays blank, install it from:
+    https://developer.microsoft.com/microsoft-edge/webview2/  (Evergreen Bootstrapper)
+  - Internet is optional. Without it the analysis still runs fully (all models are in
+    PAKGEO\models), but the map shows no background tiles, and nearby landmarks come from
+    the built-in gazetteer instead of OpenStreetMap.
+
+FOLDERS
+  PAKGEO\PAKGEO.exe   the application
+  PAKGEO\data\        satellite index + regional-style model
+  PAKGEO\models\      CLIP, SigLIP and PaddleOCR model files
+  PAKGEO\cases\       saved case files (created on first save)
+  PAKGEO\logs\        pakgeo.log - send this file if something goes wrong
+  notebooks\          training notebooks for each module
+
+SHOWING THE CODE
+  source\       the complete source code the exe is built from (PAKGEO.exe itself only holds
+                compiled code, so this is the folder to open when asked to explain something)
+  notebooks\    every training notebook
+  Fastest way: in the app, SYSTEM -> OPEN SOURCE CODE / OPEN NOTEBOOKS.
+  Best viewer: VS Code (File -> Open Folder -> PAKGEO_release). It opens .py files and renders
+  .ipynb notebooks with their saved outputs, no Python needed. Without VS Code, notebooks can be
+  uploaded to Google Colab or viewed on github.com.
+  Where things are:
+    source\desktop\            the app: window, screens (ui\), analysis runner (engine.py)
+    source\backend.py          joins the forensics engine to the geolocation pipelines
+    source\forensics_engine\   ELA, MEXA, PRNU, CC-MAD, CASTLE + Gap X3 fusion (fusion\gap_x3.py)
+    source\pakgeo\             pipeline1 (metadata), pipeline2 (OCR + landmarks), pipeline3
+                               (satellite + regional style), fusion\ (ranking)
+    source\docs\               architecture spec, algorithm write-ups, data licences
+
+QUICK CHECK WITHOUT THE UI
+  Open a command prompt in PAKGEO\ and run:
+      PAKGEO.exe --selftest some_photo.jpg
+  Results are written to logs\selftest.json.

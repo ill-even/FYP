@@ -1,0 +1,333 @@
+================================================================
+ALGORITHM: CASTLE — Cross-domain Adaptive Steganalysis with
+           Texture-conditioned Localization and
+           Cryptanalytic triagE
+================================================================
+
+INPUT  : suspect_image (decompressed RGB pixel array)
+         compression_history_report   <- FROM AECH-ELA MODULE
+                                          { estimated_hop_count, estimated_qf_sequence,
+                                            z_map_mean, z_map_max }
+OUTPUT : stego_verdict        ("CLEAN" | "STEGO_SUSPECTED" | "STEGO_CONFIRMED")
+         confidence_score     (0.0 - 1.0, calibrated)
+         payload_map          (heatmap, suspected embedding locations)
+         extracted_payload    (raw candidate bytes, or NULL)
+         payload_classification ("STRUCTURED_FILE" | "COMPRESSED_DATA" |
+                                  "ENCRYPTED_OR_RANDOM" | "PLAINTEXT" |
+                                  "NO_PAYLOAD" | "INCONCLUSIVE")
+         module_report        (dict, for analyst review / Gap X3 fusion)
+
+CONSTANTS:
+   TEXTURE_WINDOW       = 16          // px, sliding window for local texture complexity
+   SRM_FILTER_BANK      = "SRM-lite (1st/2nd order, 8 directional kernels)"
+   DCTR_BLOCK           = 8           // px, DCT block size for frequency features
+   ANOMALY_Z_THRESHOLD  = 2.0
+   LOCALIZATION_THRESH  = 0.6
+   UNCERTAIN_BAND       = (0.40, 0.60)
+   ENTROPY_WINDOW       = 256         // bytes, sliding window for cryptanalytic triage
+   CHI_SQUARE_ALPHA     = 0.05
+   MAGIC_BYTE_DB        = "common file-signature table (ZIP, PNG, JPEG, PDF, GZIP, RAR, etc.)"
+
+
+----------------------------------------------------------------
+STAGE 1 — DUAL-DOMAIN FEATURE EXTRACTION (SRM-lite + DCTR-lite)
+----------------------------------------------------------------
+// Goal: algorithm-agnostic statistical fingerprint of the image,
+// borrowing the "intra-domain-invariant" idea from recent CSM
+// literature, but using a small fixed filter bank instead of a
+// trained teacher network (feasible to compute, nothing to train
+// for this part).
+
+FUNCTION extract_dual_domain_features(image):
+    // --- Spatial domain (SRM-lite) ---
+    spatial_residuals = []
+    FOR kernel in SRM_FILTER_BANK:
+        residual = high_pass_filter(image, kernel)
+        spatial_residuals.append(residual)
+
+    spatial_features = [co_occurrence_stats(r) for r in spatial_residuals]
+
+    // --- Frequency domain (DCTR-lite) ---
+    blocks       = split_into_blocks(image, DCTR_BLOCK)
+    dct_blocks   = [DCT2D(b) for b in blocks]
+    dctr_features = histogram_of_dct_residuals(dct_blocks)
+
+    feature_vector = CONCAT(spatial_features, dctr_features)
+    RETURN feature_vector, spatial_residuals   // residuals reused in Stage 2
+
+
+----------------------------------------------------------------
+STAGE 2 — TEXTURE-COMPLEXITY MAP & CONDITIONAL ANOMALY SCORING
+----------------------------------------------------------------
+// Goal: this is the core algorithm-agnostic localization
+// contribution. Adaptive embedding algorithms (HUGO, HILL, WOW,
+// S-UNIWARD, MiPOD, STC-based schemes) all share one property:
+// their distortion-minimization frameworks concentrate embedding
+// changes in HIGH-TEXTURE / high-complexity regions, because
+// changes there are statistically cheapest to hide. This holds
+// regardless of which specific algorithm was used — it's a
+// property of the embedding PHILOSOPHY, not the implementation.
+//
+// So: instead of asking "is there an anomaly here?" (which is
+// algorithm-specific and CSM-fragile), we ask "is there MORE
+// noise-residual energy here than this patch's texture complexity
+// would normally produce?" — a CONDITIONAL anomaly. This is far
+// more algorithm-agnostic.
+
+FUNCTION compute_texture_complexity_map(image):
+    windows = sliding_windows(image, TEXTURE_WINDOW)
+    texture_map = []
+    FOR w in windows:
+        glcm = gray_level_cooccurrence_matrix(w)
+        complexity = glcm_entropy(glcm)   // higher = busier texture
+        texture_map.append(complexity)
+    RETURN reshape_to_grid(texture_map)
+
+
+FUNCTION compute_conditional_anomaly_map(spatial_residuals, texture_map):
+    // EXPECTED_RESIDUAL_TABLE is built offline from clean images:
+    // for each texture-complexity bucket, record the mean/std-dev
+    // of residual energy seen in CLEAN images. (Same baseline-table
+    // pattern as AECH-ELA's BASELINE_TABLE — clean-reference
+    // calibration, not a trained classifier.)
+
+    residual_energy_map = combine_residual_energy(spatial_residuals)
+
+    anomaly_map = zeros_like(texture_map)
+    FOR each patch (i,j):
+        bucket = texture_bucket(texture_map[i,j])
+        (mu_clean, sigma_clean) = EXPECTED_RESIDUAL_TABLE[bucket]
+        anomaly_map[i,j] = (residual_energy_map[i,j] - mu_clean) / sigma_clean
+
+    RETURN anomaly_map   // "standard deviations of residual energy
+                          //  ABOVE what this texture level normally has"
+
+
+----------------------------------------------------------------
+STAGE 3 — COMPRESSION-CONTEXT-CONDITIONED CSM-ROBUST CLASSIFIER
+----------------------------------------------------------------
+// Goal: this is the cross-engine novel contribution addressing
+// CSM. SADBench (2026) shows real-world payloads are defined
+// by their relationship to JPEG recompression — either they
+// survive light recompression untouched, or they were trained to
+// survive heavy recompression. Either way, RECOMPRESSION HISTORY
+// is the single most informative piece of context for deciding
+// "how much should I trust my classifier's raw score for THIS
+// specific image?" — and your ELA module already estimates this
+// for free.
+//
+// Rather than the heavyweight multi-source CORAL/distillation
+// approach (training cost prohibitive for FYP timeline), we use
+// the compression context as a CALIBRATION input: it shifts the
+// decision threshold / re-weights the feature vector depending on
+// how many compression hops the image has survived.
+
+FUNCTION compute_compression_conditioning(compression_history_report):
+    hop_count    = compression_history_report.estimated_hop_count
+    primary_qf   = compression_history_report.estimated_qf_sequence[0].qf_estimate
+                   IF hop_count > 0 ELSE 100
+    RETURN [hop_count, primary_qf]   // length = 2
+
+
+FUNCTION classify_stego(feature_vector, compression_conditioning):
+    conditioned_vector = CONCAT(feature_vector, compression_conditioning)
+
+    // Ensemble classifier trained on BOSSBase/BOWS2 with multiple
+    // adaptive algorithms (HUGO, HILL, WOW, S-UNIWARD) at multiple
+    // embedding rates (0.1 / 0.2 / 0.4 bpp), each ALSO re-compressed
+    // at several QFs during training so the classifier learns to
+    // use [hop_count, primary_qf] to recalibrate its own confidence
+    // — i.e. it learns "at this compression level, my raw score
+    // tends to read X% high/low, adjust accordingly."
+
+    raw_score = GradientBoostedEnsemble.predict_proba(conditioned_vector)
+    stego_probability = temperature_scale(raw_score, T=CALIBRATION_TEMP)
+
+    RETURN stego_probability
+
+
+----------------------------------------------------------------
+STAGE 4 — PAYLOAD LOCALIZATION MAP GENERATION
+----------------------------------------------------------------
+// Goal: fuse the global "is there a payload at all" decision
+// (Stage 3) with the per-patch "where might it be" signal
+// (Stage 2) into a single actionable heatmap.
+
+FUNCTION generate_payload_map(anomaly_map, stego_probability):
+    // Global probability scales confidence in the local map —
+    // a high local anomaly score means less if the global
+    // classifier is unconvinced, and vice versa.
+    normalized_anomaly = normalize_0_1(anomaly_map)
+    payload_map = normalized_anomaly * stego_probability
+
+    binary_mask = (payload_map > LOCALIZATION_THRESH)
+    binary_mask = morphological_open(binary_mask)
+    binary_mask = morphological_close(binary_mask)
+
+    RETURN payload_map, binary_mask
+
+
+----------------------------------------------------------------
+STAGE 5 — LOCALIZATION-GUIDED PAYLOAD EXTRACTION
+----------------------------------------------------------------
+// Goal: attempt extraction of candidate payload bits WITHOUT
+// knowledge of the embedding algorithm or stego key. Full
+// blind extraction is an unsolved problem in general — but for
+// the cryptanalytic triage stage to be useful at all, we need
+// *some* candidate bytes to analyze. We restrict the extraction
+// attempt to the high-confidence regions from Stage 4, which
+// dramatically reduces false-positive noise compared to naive
+// whole-image LSB dumping.
+
+FUNCTION extract_candidate_payload(image, binary_mask):
+    IF sum(binary_mask) == 0:
+        RETURN NULL   // nothing to extract
+
+    candidate_bytes = []
+    regions = connected_components(binary_mask)
+
+    FOR region in regions:
+        // Try standard LSB-plane extraction across channels —
+        // the cheapest, most common embedding channel and a
+        // reasonable first-pass probe for triage purposes.
+        FOR channel in [R, G, B]:
+            bits = extract_lsb_plane(image, region, channel)
+            candidate_bytes.append(bits_to_bytes(bits))
+
+    RETURN candidate_bytes   // list of byte-streams, one per
+                             // region/channel combination — each
+                             // is independently triaged in Stage 6
+
+
+----------------------------------------------------------------
+STAGE 6 — CRYPTANALYTIC TRIAGE OF EXTRACTED PAYLOAD
+----------------------------------------------------------------
+// Goal: for each candidate byte-stream, determine what KIND of
+// data it is — this is the node that turns "we found something"
+// into "here is what the analyst should do next."
+
+FUNCTION entropy_profile(byte_stream):
+    windows = sliding_windows(byte_stream, ENTROPY_WINDOW)
+    entropies = [shannon_entropy(w) for w in windows]
+    RETURN mean(entropies), std(entropies)
+
+
+FUNCTION chi_square_randomness(byte_stream):
+    observed = byte_frequency_histogram(byte_stream)
+    expected = uniform_distribution(256, length(byte_stream))
+    chi2, p_value = chi_square_test(observed, expected)
+    RETURN p_value   // p_value < CHI_SQUARE_ALPHA => looks "too random"
+                     // (consistent with encryption / high-entropy compression)
+
+
+FUNCTION serial_correlation(byte_stream):
+    RETURN autocorrelation(byte_stream, lag=1)
+    // near-zero => no exploitable structure (consistent with
+    // encryption); non-zero => structured/plaintext-like data
+
+
+FUNCTION scan_magic_bytes(byte_stream):
+    FOR signature in MAGIC_BYTE_DB:
+        IF byte_stream starts_with signature:
+            RETURN signature.file_type
+    RETURN NULL
+
+
+FUNCTION triage_payload(byte_stream):
+    (mean_entropy, std_entropy) = entropy_profile(byte_stream)
+    p_value      = chi_square_randomness(byte_stream)
+    correlation  = serial_correlation(byte_stream)
+    file_type    = scan_magic_bytes(byte_stream)
+
+    IF file_type IS NOT NULL:
+        RETURN "STRUCTURED_FILE", { "file_type": file_type }
+
+    IF mean_entropy > 7.5 AND p_value < CHI_SQUARE_ALPHA AND abs(correlation) < 0.05:
+        RETURN "ENCRYPTED_OR_RANDOM", { "entropy": mean_entropy, "p_value": p_value }
+
+    IF mean_entropy > 6.5 AND file_type IS NULL:
+        RETURN "COMPRESSED_DATA", { "entropy": mean_entropy }
+
+    IF abs(correlation) > 0.2:
+        RETURN "PLAINTEXT", { "correlation": correlation }
+
+    RETURN "INCONCLUSIVE", { "entropy": mean_entropy, "p_value": p_value,
+                              "correlation": correlation }
+
+
+----------------------------------------------------------------
+MAIN PIPELINE
+----------------------------------------------------------------
+FUNCTION run_castle(suspect_image, compression_history_report):
+
+    feature_vector, spatial_residuals = extract_dual_domain_features(suspect_image)
+    texture_map      = compute_texture_complexity_map(suspect_image)
+    anomaly_map      = compute_conditional_anomaly_map(spatial_residuals, texture_map)
+
+    compression_ctx  = compute_compression_conditioning(compression_history_report)
+    stego_probability = classify_stego(feature_vector, compression_ctx)
+
+    payload_map, binary_mask = generate_payload_map(anomaly_map, stego_probability)
+
+    IF stego_probability >= UNCERTAIN_BAND[1]:
+        stego_verdict = "STEGO_CONFIRMED"
+    ELSE IF stego_probability <= UNCERTAIN_BAND[0]:
+        stego_verdict = "CLEAN"
+    ELSE:
+        stego_verdict = "STEGO_SUSPECTED"
+
+    extracted_payload     = NULL
+    payload_classification = "NO_PAYLOAD"
+
+    IF stego_verdict != "CLEAN":
+        candidate_streams = extract_candidate_payload(suspect_image, binary_mask)
+        IF candidate_streams IS NOT NULL:
+            // triage every candidate stream; report the most
+            // "interesting" classification (i.e. not INCONCLUSIVE)
+            // if any stream produces one
+            results = [triage_payload(s) for s in candidate_streams]
+            payload_classification, extracted_payload = pick_best_result(results, candidate_streams)
+
+    module_report = {
+        "stego_probability"   : stego_probability,
+        "payload_map_stats"   : { "max": max(payload_map), "mean": mean(payload_map) },
+        "compression_context" : compression_ctx,
+        "anomaly_map_stats"   : { "max": max(anomaly_map), "mean": mean(anomaly_map) }
+    }
+
+    RETURN stego_verdict, stego_probability, payload_map, extracted_payload, \
+           payload_classification, module_report
+
+
+----------------------------------------------------------------
+HANDOFF TO GAP X3 — FUSED VERDICT LAYER
+----------------------------------------------------------------
+FUNCTION prepare_castle_for_fusion(stego_verdict, stego_probability,
+                                     payload_classification,
+                                     aigi_verdict, prnu_pad_verdict):
+
+    // Cross-module consistency signals for the fused verdict layer:
+
+    // (a) If AIGI says "AI_GENERATED" but CASTLE finds a STEGO
+    //     payload, this is a high-value flag — AI-generated images
+    //     used as steganographic carriers is a known emerging
+    //     misuse pattern (cf. SADBench's threat model).
+    ai_carrier_flag = (aigi_verdict == "AI_GENERATED" AND stego_verdict != "CLEAN")
+
+    // (b) If PRNU says "AI_PROCESSED" (diffusion-edited) AND a
+    //     payload is found in the SAME spatial region as the
+    //     PRNU-anomalous region, that's strong evidence the image
+    //     was deliberately re-processed to embed/launder a payload.
+    //     (Requires PRNU module to also expose a spatial anomaly
+    //     map — flag for cross-module spatial overlap check.)
+    prnu_overlap_flag = (prnu_pad_verdict == "AI_PROCESSED" AND stego_verdict != "CLEAN")
+
+    fusion_payload = {
+        "stego_verdict"          : stego_verdict,
+        "stego_probability"      : stego_probability,
+        "payload_classification" : payload_classification,
+        "ai_carrier_flag"        : ai_carrier_flag,
+        "prnu_overlap_flag"      : prnu_overlap_flag
+    }
+
+    RETURN fusion_payload

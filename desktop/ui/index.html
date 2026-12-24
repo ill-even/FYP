@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PAKGEO // GAP X3</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="backdrop"></div>
+
+<header class="topbar">
+  <div class="brand" data-go="home"><span class="mark" data-icon="target"></span><span>PAKGEO <em>//</em> GAP X3</span></div>
+  <nav class="nav">
+    <button data-go="home" class="active">COMMAND</button>
+    <button data-go="acquire">NEW ANALYSIS</button>
+    <button data-go="report" id="nav-report" style="display:none">CURRENT CASE</button>
+    <button data-go="cases">CASE FILES</button>
+    <button data-go="system">SYSTEM</button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="clock" id="clock">--:--:-- PKT</div>
+  <div class="sys-dot" id="sys-dot"><i></i><span>INITIALISING</span></div>
+</header>
+
+<main>
+  <!-- ============================================================ HOME -->
+  <section class="view active" id="view-home">
+    <div class="page-title">
+      <h1>PAKGEO COMMAND CENTER</h1>
+      <p>Gap X3 Forensic Analysis &amp; Pakistan Geolocation Engine v1.0</p>
+    </div>
+    <div class="banner warn" id="home-banner">SYSTEM STATUS: CHECKING MODULES…</div>
+    <div class="card menu-card hud" data-go="acquire">
+      <div class="ico blue" data-icon="crosshair"></div>
+      <div><h3>NEW ANALYSIS</h3><div class="sub">Initiate forensic scan &amp; geolocation</div>
+        <div class="sub2">Tamper · AI-generation · steganography · metadata · location fix</div></div>
+      <div class="chev" data-icon="chev"></div>
+    </div>
+    <div class="card menu-card" data-go="cases">
+      <div class="ico purple" data-icon="archive"></div>
+      <div><h3>CASE FILES</h3><div class="sub">Review archived cases</div>
+        <div class="sub2" id="home-cases-sub">Access operational intelligence database</div></div>
+      <div class="chev" data-icon="chev"></div>
+    </div>
+    <div class="card menu-card" data-go="system">
+      <div class="ico teal" data-icon="cpu"></div>
+      <div><h3>SYSTEM STATUS</h3><div class="sub">Modules, data files &amp; settings</div>
+        <div class="sub2" id="home-sys-sub">Forensics Engine · PAKGEO pipelines · intel sources</div></div>
+      <div class="chev" data-icon="chev"></div>
+    </div>
+    <div class="home-recent" id="home-recent"></div>
+  </section>
+
+  <!-- ============================================================ ACQUIRE -->
+  <section class="view" id="view-acquire">
+    <div class="page-title">
+      <h1>MEDIA ACQUISITION SYSTEM</h1>
+      <p>Load an image for forensic analysis and geolocation</p>
+    </div>
+    <div class="banner warn" id="acq-banner">NO MEDIA SELECTED <span class="sep">·</span> AWAITING INPUT</div>
+    <div class="card dropzone" id="dropzone">
+      <div class="empty">
+        <div class="ico" data-icon="upload"></div>
+        <h4>SELECT MEDIA FILE</h4>
+        <p>Image (JPEG, PNG, WEBP, TIFF, BMP) · click or drop a file here</p>
+      </div>
+      <div class="preview">
+        <img id="acq-img" alt="">
+        <div class="kv" id="acq-kv"></div>
+      </div>
+    </div>
+    <div class="card area-card">
+      <div class="area-head"><span data-icon="pin"></span>SEARCH AREA <small>optional · narrows every pipeline to one province or city</small></div>
+      <div class="area-row">
+        <div class="form-row"><label>PROVINCE</label><select id="area-province"><option value="">ALL PAKISTAN</option></select></div>
+        <div class="form-row"><label>CITY</label><select id="area-city" disabled><option value="">ANY CITY</option></select></div>
+        <div class="form-row"><label>RADIUS</label><select id="area-radius" disabled>
+          <option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option><option value="100">100 km</option></select></div>
+      </div>
+    </div>
+    <div class="btn-stack">
+      <button class="btn primary" id="btn-select"><span data-icon="file"></span>SELECT MEDIA</button>
+      <button class="btn" id="btn-run" disabled><span data-icon="bars"></span>RUN FORENSIC ANALYSIS</button>
+    </div>
+  </section>
+
+  <!-- ============================================================ SCAN -->
+  <section class="view" id="view-scan">
+    <div class="scan-wrap">
+      <span class="chip" id="scan-chip">CASE <span class="sep">·</span> DEEP FORENSIC SCAN</span>
+      <div class="radar"><div class="cross"></div>
+        <span class="blip" style="left:68%;top:30%"></span><span class="blip" style="left:28%;top:62%;animation-delay:1.1s"></span></div>
+      <h2>AI ANALYZING MEDIA</h2>
+      <div class="hint">Do not close the application</div>
+      <div class="card progress-card">
+        <div class="progress-head"><span>SCAN PROGRESS</span><b id="scan-pct">0%</b></div>
+        <div class="bar"><i id="scan-bar"></i></div>
+        <div class="stage-now" id="scan-now">&gt; initialising…</div>
+        <div class="stages" id="scan-stages"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ REPORT -->
+  <section class="view wide" id="view-report">
+    <div class="report-head">
+      <span class="chip" id="rep-chip"></span>
+      <span class="time" id="rep-time"></span>
+      <span class="threat" id="rep-threat"></span>
+    </div>
+    <h2 class="report-title">Forensic Analysis Report</h2>
+    <p class="report-sub">Deep-scan forensic analysis of digital imagery for tampering, compression history, AI generation,
+      sensor fingerprint, steganographic payloads and metadata integrity, with evidence-ranked geolocation inside Pakistan.</p>
+    <div class="tabs" id="rep-tabs">
+      <button data-tab="forensics" class="active">FORENSICS</button>
+      <button data-tab="geo">GEOLOCATION</button>
+      <button data-tab="evidence">EVIDENCE CHAIN</button>
+      <button data-tab="meta">METADATA</button>
+    </div>
+    <div class="tab active" id="tab-forensics">
+      <div class="forensic-grid">
+        <div class="card overall hud" id="overall"></div>
+        <div id="mods"><div class="section-label" style="margin-top:0">TAMPER DETECTION RESULTS</div></div>
+      </div>
+    </div>
+    <div class="tab" id="tab-geo">
+      <div class="map-shell">
+        <div id="map"></div>
+        <div class="map-badge">
+          <div class="pill"><i data-icon="pin"></i>TACTICAL <em>MAP</em></div>
+          <select id="map-style"><option value="standard">STANDARD</option><option value="dark">DARK OPS</option></select>
+          <button class="zoom-exact" id="btn-zoom-exact" title="Zoom to street level on the selected location">ZOOM TO EXACT LOCATION</button>
+        </div>
+        <div class="loc-chip" id="loc-chip"></div>
+        <div class="legend" id="map-legend"></div>
+        <span class="live">LIVE</span>
+        <div class="cand-strip" id="cand-strip"></div>
+        <div class="intel" id="intel"></div>
+      </div>
+    </div>
+    <div class="tab" id="tab-evidence"><div class="two-col">
+      <div class="card panel-pad" id="ev-cands"></div>
+      <div class="card panel-pad" id="ev-pipes"></div>
+    </div></div>
+    <div class="tab" id="tab-meta"><div class="two-col">
+      <div class="card panel-pad"><h4>EXTRACTED METADATA</h4><table class="table" id="meta-table"></table></div>
+      <div class="card panel-pad"><h4>EVIDENCE IMAGE</h4><img id="meta-img" style="width:100%;border-radius:8px;border:1px solid var(--line-2)" alt="">
+        <table class="table" id="file-table" style="margin-top:14px"></table></div>
+    </div></div>
+  </section>
+
+  <!-- ============================================================ CASES -->
+  <section class="view" id="view-cases">
+    <div class="page-title"><h1>CASE FILES</h1><p>Operational intelligence database · saved analyses</p></div>
+    <div class="banner ok" id="cases-banner">ARCHIVE ONLINE</div>
+    <div id="cases-list"></div>
+  </section>
+
+  <!-- ============================================================ SYSTEM -->
+  <section class="view" id="view-system">
+    <div class="page-title"><h1>SYSTEM STATUS</h1><p>Module readiness, data files and settings</p></div>
+    <div class="banner warn" id="sys-banner">CHECKING…</div>
+    <div class="two-col">
+      <div class="card panel-pad"><h4>MODULES</h4><div id="sys-comps"></div></div>
+      <div class="card panel-pad"><h4>SETTINGS</h4>
+        <div class="form-row"><label class="toggle"><input type="checkbox" id="set-online"> Online location intel (OpenStreetMap: address, landmarks, roads)</label></div>
+        <div class="form-row"><label class="toggle"><input type="checkbox" id="set-ai"> AI vision assist (sends the photo to the Claude API for a location estimate; needs an API key and internet)</label></div>
+        <div class="form-row"><label>ANTHROPIC API KEY</label><input type="password" id="set-ai-key" placeholder="sk-ant-..." autocomplete="off"></div>
+        <div class="form-row"><label>MAP STYLE</label><select id="set-map"><option value="standard">Standard (OpenStreetMap)</option><option value="dark">Dark ops</option></select></div>
+        <div class="form-row"><label>LANDMARK SEARCH RADIUS CAP (KM)</label><input type="number" id="set-radius" min="0.5" max="25" step="0.5"></div>
+        <div class="form-row"><label>DATA FOLDER</label><input type="text" id="set-data"></div>
+        <div class="form-row"><label>CASE FILES FOLDER</label><input type="text" id="set-cases"></div>
+        <div class="btn-row">
+          <button class="btn primary small" id="btn-save-settings">SAVE SETTINGS</button>
+          <button class="btn ghost small" id="btn-open-data">OPEN DATA FOLDER</button>
+          <button class="btn ghost small" id="btn-open-cases">OPEN CASES FOLDER</button>
+        </div>
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn primary small" id="btn-open-source">OPEN SOURCE CODE</button>
+          <button class="btn primary small" id="btn-open-notebooks">OPEN NOTEBOOKS</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

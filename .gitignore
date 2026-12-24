@@ -1,0 +1,62 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv_gen/
+venv/
+.pytest_cache/
+
+# PyInstaller
+_build/
+build/
+dist/
+# (packaging/PAKGEO.spec is tracked)
+
+# Large trained weights -- keep out of git, back up separately.
+# (Small config pickles -- config.pkl, baseline_table.pkl,
+# tampernet_inference_config.pkl -- stay tracked: the code needs them.)
+forensics_engine/ela/tampernet_twostream.pt
+forensics_engine/prnu/fingerprint_db.pkl
+forensics_engine/prnu/prnu_rf_model.pkl
+forensics_engine/ccmad/gbe_model.pkl
+forensics_engine/ccmad/tap_head.pt
+forensics_engine/castle/gbe_model.pkl
+
+# External data (satellite index, regional-style model)
+data/*
+!data/README.md
+
+# Raw uploads kept for reference during the reorganisation
+_original_uploads/
+
+# Analysis output
+output/
+
+# Desktop app runtime files
+cases/
+settings.json
+
+# Built release (copy to the demo machine, do not commit)
+PAKGEO_release/
+legacy/
+logs/
+
+# Added 2026-12-25 for the GitHub push: archives, big weights (GitHub refuses files over 100 MB), test photos, logs
+*.rar
+*.zip
+forensics_engine/ccmad/bfree/model_epoch_best.pth
+forensics_engine/ccmad/commfor/model.safetensors
+forensics_engine/prnu/phone_fingerprint_db.pkl
+Test Photos/
+Test Photos (poor results, not for demo)/
+_*_log.txt
+_prep/colab/aigen_pk_bundle.zip
+
+# Report, slides, guides and result notes: not final yet, kept off GitHub (2026-12-25, user request)
+*.docx
+*.doc
+*.pdf
+*.pptx
+_prep/report_src/
+_prep/guide_src/
+_prep/results/

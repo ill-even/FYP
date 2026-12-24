@@ -1,0 +1,210 @@
+================================================================
+ALGORITHM: Compression-Conditioned Multi-Cue AIGI Detector (CC-MAD)
+================================================================
+
+INPUT  : suspect_image (decompressed RGB pixel array)
+         compression_history_report   <- FROM AECH-ELA MODULE (Stage 2 output)
+                                          { estimated_hop_count, estimated_qf_sequence,
+                                            z_map_mean, z_map_max }
+OUTPUT : aigi_verdict        ("REAL" | "AI_GENERATED" | "UNCERTAIN")
+         confidence_score    (0.0 - 1.0, calibrated probability)
+         branch_breakdown    (dict, per-branch contribution, for analyst review)
+
+CONSTANTS:
+   ENTROPY_SCALES      = [8, 16, 32]      // patch sizes for multi-granularity entropy
+   NQP_NOISE_SAMPLES   = 8                // repetitions for noise-quantization probe
+   NQP_SIGMA           = 4.0              // gaussian noise std-dev for probe
+   NQP_QUANT_LEVELS    = 32               // color quantization bins per channel
+   VFM_BACKBONE        = "CLIP-ViT-L/14"  // frozen, no fine-tuning of backbone
+   CROP_SIZE           = 224              // per AIGIBench: crop > resize for fine detail
+   UNCERTAIN_BAND      = (0.40, 0.60)     // confidence band -> flag for manual review
+
+
+----------------------------------------------------------------
+STAGE 1 — DUAL PREPROCESSING
+----------------------------------------------------------------
+// AIGIBench shows Crop preserves the fine-grained low-level
+// artifacts that Branches A/B rely on, while VFMs (Branch C)
+// expect a fixed-resolution global view. We give each branch
+// the input it actually wants instead of one-size-fits-all resize.
+
+FUNCTION preprocess(image):
+    crop_view   = center_crop(image, CROP_SIZE)        // for Branches A, B
+    global_view = resize(image, VFM_INPUT_RESOLUTION)  // for Branch C
+    RETURN crop_view, global_view
+
+
+----------------------------------------------------------------
+STAGE 2 — BRANCH A: MULTI-GRANULARITY LOCAL ENTROPY PATTERNS (MLEP-style)
+----------------------------------------------------------------
+// Goal: content-agnostic statistical fingerprint. Shuffling pixels
+// inside each patch destroys *what* is depicted while preserving
+// *how* pixel values are statistically distributed locally —
+// generative models leave distribution-level traces here that
+// survive moderate JPEG re-compression better than spatial
+// pixel-correlation artifacts do.
+
+FUNCTION compute_entropy_features(crop_view):
+    feature_vector = []
+
+    FOR patch_size in ENTROPY_SCALES:
+        patches = split_into_patches(crop_view, patch_size)
+        entropy_map = []
+
+        FOR patch in patches:
+            shuffled = random_pixel_shuffle(patch)   // destroys spatial/semantic layout
+            h = shannon_entropy(shuffled)            // entropy over pixel value histogram
+            entropy_map.append(h)
+
+        // summarize this scale's entropy map
+        feature_vector.append( mean(entropy_map) )
+        feature_vector.append( std(entropy_map) )
+        feature_vector.append( skewness(entropy_map) )
+
+    RETURN feature_vector   // length = 3 * len(ENTROPY_SCALES) = 9
+
+
+----------------------------------------------------------------
+STAGE 3 — BRANCH B: FREQUENCY-COLOR JOINT PROBE
+----------------------------------------------------------------
+// Goal: two cheap, complementary signals fused into one branch.
+// (3a) reuses the radial frequency-band decomposition already
+// implemented for the PRNU module (code reuse across engines —
+// same FFT/band-splitting utility, applied to the raw image
+// instead of the PRNU residual).
+// (3b) is CoDA's Noise-Quantization Probe: real photos are
+// stable under noise+quantize+average; synthetic images show
+// structured residuals due to color-distribution non-uniformity.
+
+FUNCTION compute_frequency_color_features(crop_view):
+
+    // --- 3a: radial frequency band energies (shared utility w/ PRNU module) ---
+    spectrum    = 2D_FFT(grayscale(crop_view))
+    freq_bands  = SplitIntoRadialBands(spectrum, num_bands = 8)
+    band_energies = [Energy(band) for band in freq_bands]
+
+    // --- 3b: Noise-Quantization Probe (CoDA-style) ---
+    accum = zeros_like(crop_view)
+    FOR i in 1..NQP_NOISE_SAMPLES:
+        noisy     = crop_view + GaussianNoise(sigma=NQP_SIGMA)
+        quantized = color_quantize(noisy, levels=NQP_QUANT_LEVELS)
+        accum    += quantized
+    probe_reconstruction = accum / NQP_NOISE_SAMPLES
+
+    residual = abs(crop_view - probe_reconstruction)
+    nqp_features = [
+        mean(residual),
+        std(residual),
+        per_channel_mean(residual)   // 3 values, R/G/B
+    ]   // flattened length = 5
+
+    RETURN CONCAT(band_energies, nqp_features)   // length = 8 + 5 = 13
+
+
+----------------------------------------------------------------
+STAGE 4 — BRANCH C: FOUNDATION-MODEL ATTENTION-POOLED EMBEDDING (TAP-style)
+----------------------------------------------------------------
+// Goal: semantic / global-structure cue from a frozen VFM, without
+// the cost of fine-tuning the backbone. Only the small attention
+// pooling head is trained — feasible within your timeframe since
+// it has a few thousand parameters, not millions.
+
+FUNCTION compute_vfm_features(global_view):
+    // backbone is FROZEN — no gradients flow into CLIP/DINOv2
+    cls_token, patch_tokens = VFM_BACKBONE.encode(global_view)
+        // patch_tokens: [N x D] grid of local feature vectors
+
+    // Tunable Attention Pooling (TAP): a small learned query vector
+    // attends over patch_tokens, letting the model emphasize
+    // spatial regions carrying generative artifacts rather than
+    // averaging everything uniformly.
+    attention_weights = softmax( learned_query · patch_tokens^T )
+    pooled_patches    = sum(attention_weights[i] * patch_tokens[i] for i in N)
+
+    embedding = CONCAT(cls_token, pooled_patches)
+    RETURN embedding   // fixed-length, e.g. 2*D
+
+
+----------------------------------------------------------------
+STAGE 5 — COMPRESSION-HISTORY CONDITIONING VECTOR
+----------------------------------------------------------------
+// Goal: this is the novel cross-engine contribution. AIGIBench's
+// central finding is that JPEG re-compression destroys F.Acc
+// across *every* SOTA detector because none of them know HOW
+// compressed the image is. Your ELA module already estimates
+// exactly that. We expose it to the fusion classifier so it can
+// learn "at hop_count=N, QF=X, down-weight Branch A/B and trust
+// Branch C more" (or vice versa) — a calibration no published
+// AIGI detector currently performs.
+
+FUNCTION compute_compression_context(compression_history_report):
+    hop_count    = compression_history_report.estimated_hop_count
+    primary_qf   = compression_history_report.estimated_qf_sequence[0].qf_estimate
+                   IF hop_count > 0 ELSE 100   // treat "no detectable compression" as QF=100
+    ela_residual = compression_history_report.z_map_mean
+
+    RETURN [hop_count, primary_qf, ela_residual]   // length = 3
+
+
+----------------------------------------------------------------
+STAGE 6 — CALIBRATED FUSION CLASSIFIER
+----------------------------------------------------------------
+FUNCTION fuse_and_classify(entropy_feats, freqcolor_feats, vfm_embedding, compression_context):
+
+    fused_vector = CONCAT(entropy_feats,        // 9
+                           freqcolor_feats,      // 13
+                           vfm_embedding,        // 2*D (e.g. 1536 for ViT-L/14)
+                           compression_context)  // 3
+
+    // Gradient-boosted ensemble (not a deep net) — trainable on a
+    // modest dataset, interpretable per-feature importance for
+    // your analyst-facing report.
+    raw_score = GradientBoostedEnsemble.predict_proba(fused_vector)
+
+    // Temperature-scaled calibration so confidence_score reflects
+    // true probability, not raw model logit — important for an
+    // intel-agency tool where "confidence" must mean something.
+    confidence_score = temperature_scale(raw_score, T=CALIBRATION_TEMP)
+
+    RETURN confidence_score
+
+
+----------------------------------------------------------------
+STAGE 7 — VERDICT + CROSS-MODULE HANDOFF
+----------------------------------------------------------------
+FUNCTION run_ccmad(suspect_image, compression_history_report, prnu_pad_verdict):
+
+    crop_view, global_view = preprocess(suspect_image)
+
+    entropy_feats     = compute_entropy_features(crop_view)
+    freqcolor_feats   = compute_frequency_color_features(crop_view)
+    vfm_embedding     = compute_vfm_features(global_view)
+    compression_ctx   = compute_compression_context(compression_history_report)
+
+    confidence_score = fuse_and_classify(entropy_feats, freqcolor_feats,
+                                          vfm_embedding, compression_ctx)
+
+    IF confidence_score >= UNCERTAIN_BAND[1]:
+        aigi_verdict = "AI_GENERATED"
+    ELSE IF confidence_score <= UNCERTAIN_BAND[0]:
+        aigi_verdict = "REAL"
+    ELSE:
+        aigi_verdict = "UNCERTAIN"
+
+    // --- Cross-module consistency check (feeds Gap X3 fused verdict layer) ---
+    // Your PRNU module's PAD_verdict ("REAL_CAMERA" / "AI_PROCESSED") is an
+    // independent signal computed from a completely different feature space
+    // (sensor-noise frequency/correlation, not pixel/entropy/VFM). Agreement
+    // between the two raises overall confidence; disagreement is flagged.
+    cross_module_agreement = (aigi_verdict == "AI_GENERATED" AND prnu_pad_verdict == "AI_PROCESSED")
+                           OR (aigi_verdict == "REAL" AND prnu_pad_verdict == "REAL_CAMERA")
+
+    branch_breakdown = {
+        "entropy_branch_contribution"   : feature_importance(entropy_feats),
+        "freq_color_branch_contribution": feature_importance(freqcolor_feats),
+        "vfm_branch_contribution"       : feature_importance(vfm_embedding),
+        "compression_context"           : compression_ctx,
+        "cross_module_agreement"        : cross_module_agreement
+    }
+
+    RETURN aigi_verdict, confidence_score, branch_breakdown

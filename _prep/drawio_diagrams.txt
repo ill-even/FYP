@@ -1,0 +1,1386 @@
+DRAW.IO DIAGRAM CODE FOR THE REPORT (D1 to D24)
+================================================
+
+How to turn each block into a diagram in draw.io (app.diagrams.net or the desktop app):
+  1. Open draw.io and create a blank diagram. Use the light theme (Extras > Theme / Appearance > Light),
+     otherwise the boxes come out dark.
+  2. Menu: Arrange > Insert > Advanced > Mermaid...   (in newer versions: the "+" button > Advanced > Mermaid)
+  3. Paste ONE block below (everything between the ``` lines, without the ``` lines).
+  4. IMPORTANT: in the Mermaid window, set the drop-down next to the Insert button to "Image" (not "Diagram"),
+     then click Insert. "Diagram" converts the picture into draw.io shapes, and draw.io sizes those boxes for a
+     different font, which is why text spills out of the class boxes. "Image" keeps Mermaid's own layout, so
+     nothing overlaps. You can still double-click the image later to edit the Mermaid code.
+  5. File > Export as > PNG (300 dpi, or "zoom 300%") and paste the picture into the matching
+     yellow placeholder in the report. The caption under the placeholder is already numbered.
+
+The first line of every block (%%{init: ...}%%) sets a white theme and the Arial font so the box sizes match the
+text. Keep it when you paste.
+
+If you cannot find the "Image" option in your draw.io version, use https://mermaid.live instead: paste the block,
+then Actions > PNG (or SVG) to download the picture. It renders exactly the same diagram.
+
+If a block shows an error, check that you copied the whole block. Each block is tagged with the figure
+it belongs to in the report.
+
+
+------------------------------------------------------------------------------------------------
+D1  Coding architecture (Chapter 6, Coding Architecture)
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+flowchart TB
+  subgraph P["Presentation layer"]
+    UI["HTML / CSS / JavaScript interface<br/>desktop/ui (app.js, index.html, styles.css, Leaflet)"]
+  end
+  subgraph A["Application layer"]
+    API["Api class (desktop/main.py)<br/>exposed to JavaScript by pywebview"]
+    ENG["Analysis runner (desktop/engine.py)<br/>formatting, cards, case object"]
+    INT["Location intel (desktop/intel.py)"]
+    CAS["Case files (desktop/cases.py)"]
+    CFG["Settings (desktop/config.py)"]
+    BE["Facade (backend.py)"]
+  end
+  subgraph D["Domain layer"]
+    subgraph FE["Forensics Engine (forensics_engine)"]
+      ORC["Orchestrator (pipeline.py)"] --> ADP["Adapters (adapters.py)"]
+      ADP --> M1["AECH-ELA"] & M2["MEXA"] & M3["PRNU-PAD"] & M4["CC-MAD"] & M5["CASTLE"] & M6["EDIT-LOC"]
+      ORC --> GX["Gap X3 fusion"]
+    end
+    subgraph PG["Geolocation Engine (pakgeo)"]
+      P1["Pipeline 1<br/>metadata"] --> FU["PAKGEO fusion"]
+      P2["Pipeline 2<br/>OCR + gazetteer"] --> FU
+      P3["Pipeline 3<br/>GeoCLIP / street / satellite"] --> FU
+    end
+  end
+  subgraph DL["Data layer"]
+    MOD[("Trained models<br/>.pt / .pkl / CLIP / SigLIP / PaddleOCR")]
+    DAT[("Data files<br/>FAISS index, OSM places, street index, boundaries")]
+    CF[("Case files<br/>case.json + evidence image")]
+  end
+  UI <--> API
+  API --> ENG & INT & CAS & CFG
+  ENG --> BE
+  BE --> ORC
+  BE --> P1 & P2 & P3
+  ORC -->|hand-off: tamper mask + metadata report| P1
+  FE --> MOD
+  PG --> DAT
+  CAS --> CF
+```
+
+------------------------------------------------------------------------------------------------
+D2  Revised actor use case diagram (Chapter 6, Revised Actor Use Case Diagram)
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+flowchart LR
+  AN(["Analyst"])
+  OSM(["OpenStreetMap services<br/>Nominatim / Photon / Overpass"])
+  DEV(["Development team<br/>(Colab / Kaggle training)"])
+  subgraph SYS["PAKGEO // Gap X3 desktop system"]
+    U1(("Load Media"))
+    U2(("Set Search Area"))
+    U3(("Run Forensic Analysis"))
+    U4(("Geolocate Image"))
+    U5(("Review Report and Map"))
+    U6(("Manage Case Files"))
+    U7(("Configure System"))
+    U8(("View Location Intel"))
+    U9(("Train and Export Models"))
+  end
+  AN --- U1
+  AN --- U2
+  AN --- U3
+  AN --- U5
+  AN --- U6
+  AN --- U7
+  U3 -.->|include| U4
+  U5 -.->|extend| U8
+  U8 --- OSM
+  DEV --- U9
+  U9 -.->|provides models to| U3
+```
+
+------------------------------------------------------------------------------------------------
+D3  Class diagram, UC-1 Load Media
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+classDiagram
+  class AppJs {
+    <<module>>
+    +showMedia(media)
+    +dropzone_drop(file)
+  }
+  class Api {
+    -_window
+    -_image_path : str
+    +pick_media() dict
+    +load_dropped(name, data_url) dict
+    -_describe(path, display_name) dict
+  }
+  class Engine {
+    <<module>>
+    +_b64_jpeg(img_bgr, max_side, quality) str
+  }
+  class MediaInfo {
+    +path : str
+    +name : str
+    +width : int
+    +height : int
+    +size_kb : int
+    +format : str
+    +preview : str
+  }
+  AppJs --> Api : window.pywebview.api
+  Api --> Engine : preview
+  Api ..> MediaInfo : returns
+```
+
+------------------------------------------------------------------------------------------------
+D4  Sequence diagram, UC-1 Load Media
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+sequenceDiagram
+  actor Analyst
+  participant UI as app.js
+  participant Api as Api (main.py)
+  participant Engine as engine.py
+  Analyst->>UI: click SELECT MEDIA or drop a file
+  alt file dialog
+    UI->>Api: pick_media()
+    Api->>Api: create_file_dialog(image types)
+  else drag and drop
+    UI->>Api: load_dropped(name, data_url)
+    Api->>Api: decode base64, write temp file
+  end
+  Api->>Api: _describe(path): cv2.imdecode
+  alt not a readable image
+    Api-->>UI: {error}
+    UI-->>Analyst: error toast, run button disabled
+  else valid image
+    Api->>Engine: _b64_jpeg(img, 900)
+    Engine-->>Api: preview data URL
+    Api-->>UI: {path, name, width, height, size_kb, format, preview}
+    UI-->>Analyst: preview + details, RUN enabled
+  end
+```
+
+------------------------------------------------------------------------------------------------
+D5  Class diagram, UC-2 Set Search Area
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+classDiagram
+  class Api {
+    +get_search_areas() dict
+    +start_analysis(path, area) dict
+  }
+  class Regions {
+    <<module>>
+    +PROVINCES : list
+    +canonical_province(name) str
+    +province_of(lat, lon) str
+    +cities_by_province() dict
+    +city_location(name) tuple
+    +normalize_area(area) dict
+    +in_area(lat, lon, area) bool
+    +describe_area(area) str
+  }
+  class Gazetteer {
+    +entries : list
+    +lookup(text, entity_type, fuzzy_threshold, top_k) list
+  }
+  class GazetteerEntry {
+    +canonical_name : str
+    +entity_type : str
+    +lat : float
+    +lon : float
+    +radius_km : float
+    +importance : float
+    +alt_names : tuple
+  }
+  class SearchArea {
+    +province : str
+    +city : str
+    +radius_km : float
+    +lat : float
+    +lon : float
+  }
+  Api --> Regions
+  Regions --> Gazetteer : get_gazetteer()
+  Gazetteer "1" o-- "*" GazetteerEntry
+  Regions ..> SearchArea : normalize_area()
+```
+
+------------------------------------------------------------------------------------------------
+D6  Sequence diagram, UC-2 Set Search Area
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+sequenceDiagram
+  actor Analyst
+  participant UI as app.js
+  participant Api as Api
+  participant R as regions.py
+  participant G as Gazetteer
+  UI->>Api: get_search_areas() (on start-up)
+  Api->>R: cities_by_province()
+  R->>G: entries sorted by importance
+  R->>R: province_of(lat, lon) for each city (polygons)
+  R-->>Api: {province: [cities]}
+  Api-->>UI: fill PROVINCE list
+  Analyst->>UI: choose province, city, radius
+  UI->>UI: currentArea() = {province, city, radius_km}
+  Analyst->>UI: RUN FORENSIC ANALYSIS
+  UI->>Api: start_analysis(path, area)
+  Api->>R: normalize_area(area) (inside run_case)
+  R-->>Api: {province, city, radius_km, lat, lon}
+  Note over Api,R: every pipeline and fusion use in_area() to drop candidates outside
+```
+
+------------------------------------------------------------------------------------------------
+D7  Class diagram, UC-3 Run Forensic Analysis
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+classDiagram
+  class Api {
+    -_running : bool
+    +start_analysis(path, area) dict
+    -_run(path, area)
+    -_push(fn, payload)
+  }
+  class Engine {
+    <<module>>
+    +run_case(image_path, settings, progress, area) dict
+    +build_forensic_cards(result) list
+  }
+  class Backend {
+    <<facade>>
+    +run_forensics(image_path, progress) dict
+  }
+  class Pipeline {
+    <<module>>
+    +MODULES : tuple
+    +run_forensics(image_path, modules, progress) dict
+    +build_handoff(ela_out, mexa_out, image_hw) dict
+    -_add_localisation(fused, loc, ela)
+  }
+  class ImageBundle {
+    +path : str
+    +file_format : str
+    +width : int
+    +height : int
+    +bgr : ndarray
+    +gray : ndarray
+    +is_jpeg() bool
+  }
+  class Adapters {
+    <<module>>
+    +run_ela_module(bundle) dict
+    +run_mexa_module(bundle) dict
+    +run_prnu_module(bundle) dict
+    +run_ccmad_module(bundle) dict
+    +run_castle_module(bundle) dict
+    +run_edit_loc_module(bundle) dict
+  }
+  class ElaEngine {
+    <<module>>
+    +run_ela(bgr, use_cnn) dict
+  }
+  class TamperNetTwoStream {
+    +forward(x) tuple
+  }
+  class Mexa {
+    <<module>>
+    +run_mexa(image_path) dict
+  }
+  class PrnuModule {
+    <<module>>
+    +analyze_image(color_image) dict
+  }
+  class CcMad {
+    <<module>>
+    +run_ccmad(color_image_bgr) dict
+  }
+  class TAPHead {
+    +query : Parameter
+    +forward(cls_token, patch_tokens) tuple
+  }
+  class Castle {
+    <<module>>
+    +run_castle(gray_image) dict
+  }
+  class EditLocNet {
+    +forward(x) tuple
+  }
+  class GapX3 {
+    <<module>>
+    +CONFIG : dict
+    +MODULE_RELIABILITY : dict
+    +run_gap_x3(ela, mexa, prnu, ccmad, castle) dict
+  }
+  Api --> Engine
+  Engine --> Backend
+  Backend --> Pipeline
+  Pipeline --> ImageBundle : load_image()
+  Pipeline --> Adapters
+  Pipeline --> GapX3
+  Adapters --> ElaEngine
+  Adapters --> Mexa
+  Adapters --> PrnuModule
+  Adapters --> CcMad
+  Adapters --> Castle
+  Adapters --> EditLocNet
+  ElaEngine --> TamperNetTwoStream
+  CcMad --> TAPHead
+```
+
+------------------------------------------------------------------------------------------------
+D8  Sequence diagram, UC-3 Run Forensic Analysis
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+sequenceDiagram
+  actor Analyst
+  participant UI as app.js
+  participant Api as Api
+  participant Eng as engine.run_case
+  participant BE as backend
+  participant PL as pipeline.run_forensics
+  participant AD as adapters
+  participant GX as Gap X3
+  Analyst->>UI: RUN FORENSIC ANALYSIS
+  UI->>Api: start_analysis(path, area)
+  Api->>Api: start background thread
+  Api-->>UI: {started: true}
+  Api->>Eng: run_case(path, settings, progress, area)
+  Eng->>BE: run_forensics(path, progress)
+  BE->>PL: run_forensics(path)
+  PL->>PL: load_image() -> ImageBundle
+  loop for each module: ELA, MEXA, PRNU, CC-MAD, CASTLE, EDIT-LOC
+    PL->>AD: run_<module>(bundle)
+    alt module works
+      AD-->>PL: output dict
+    else module raises an exception
+      PL->>PL: status ok=false, error + traceback
+    end
+    PL-->>Api: progress(stage, fraction)
+    Api-->>UI: PK.onProgress(...)
+  end
+  PL->>GX: run_gap_x3(outputs)
+  GX-->>PL: forensic report (verdicts, X1-X5, score, flags)
+  PL->>PL: _add_localisation(), build_handoff()
+  PL-->>Eng: outputs, status, report, handoff, bundle
+  Note over Eng: continues with UC-4 Geolocate Image
+```
+
+------------------------------------------------------------------------------------------------
+D9  Object diagram, UC-3 (analysis of a JPEG photo)
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+classDiagram
+  class bundle_ImageBundle {
+    file_name = "street.jpg"
+    file_format = "JPEG"
+    width = 4000
+    height = 3000
+  }
+  class elaOut_dict {
+    mask_source = "cnn_sliding_window"
+    mask_coverage = 0.012
+    localization_reliable = true
+    estimated_hop_count = 1
+  }
+  class mexaOut_dict {
+    device_make = "samsung"
+    gps_coords = null
+    anomaly_count = 0
+    anomaly_severity = "LOW"
+  }
+  class prnuOut_dict {
+    PAD_verdict = "REAL_CAMERA"
+    PCE_score = 12.4
+    matched_camera = null
+  }
+  class ccmadOut_dict {
+    aigi_verdict = "REAL"
+    aigi_probability = 0.12
+  }
+  class castleOut_dict {
+    stego_verdict = "CLEAN"
+    stego_probability = 0.31
+  }
+  class editlocOut_dict {
+    integrity_score = 0.21
+    regions = []
+    det_threshold = 0.88
+  }
+  class report_ForensicReport {
+    overall_manipulation_score = 0.18
+    x1_aigi_prnu = "AGREE_REAL"
+    analyst_priority_flags = []
+  }
+  class handoff_dict {
+    tamper_mask_available = true
+    tamper_mask_reliable = true
+    metadata_available = true
+  }
+  bundle_ImageBundle --> elaOut_dict
+  bundle_ImageBundle --> mexaOut_dict
+  bundle_ImageBundle --> prnuOut_dict
+  bundle_ImageBundle --> ccmadOut_dict
+  bundle_ImageBundle --> castleOut_dict
+  bundle_ImageBundle --> editlocOut_dict
+  elaOut_dict --> report_ForensicReport
+  mexaOut_dict --> report_ForensicReport
+  prnuOut_dict --> report_ForensicReport
+  ccmadOut_dict --> report_ForensicReport
+  castleOut_dict --> report_ForensicReport
+  elaOut_dict --> handoff_dict
+  mexaOut_dict --> handoff_dict
+```
+
+------------------------------------------------------------------------------------------------
+D10  Class diagram, UC-4 Geolocate Image
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+classDiagram
+  class Backend {
+    <<facade>>
+    +run_pipeline1(metadata_report) PipelineOutput
+    +run_pipeline2_dual(image_bgr, tamper_mask, online_lookup, area) tuple
+    +run_pipeline3(image_bgr, index_path, meta_path, style_dir, prior, area) tuple
+  }
+  class MetadataPipeline {
+    <<module>>
+    +run_metadata_pipeline(metadata_report) dict
+  }
+  class OcrGazetteerPipeline {
+    <<module>>
+    +ENTITY_WEIGHTS : dict
+    +run_ocr_gazetteer_pipeline(image_bgr, tamper_mask, detections, area) dict
+  }
+  class OcrEngine {
+    <<module>>
+    +run_multiscript_ocr(image_bgr, tamper_mask, langs) list
+    +apply_mask(image_bgr, tamper_mask) ndarray
+  }
+  class LandmarkSearch {
+    <<module>>
+    +search(detections, context_cities, area, online) list
+  }
+  class PoiIndex {
+    +rows : list
+    +by_token : dict
+    +core : list
+    +distinct : list
+  }
+  class Pipeline3Orchestrator {
+    <<module>>
+    +run_visual_pipeline(image_bgr, index_path, meta_path, area) dict
+    -_gate_street(street, geoclip) list
+  }
+  class GeoClipLocator {
+    <<module>>
+    +locate(image_bgr, area) dict
+    +retrieval_embedding(image_bgr) ndarray
+  }
+  class StreetRetrieval {
+    <<module>>
+    +TOP_K : int
+    +search(query_embedding, area) tuple
+  }
+  class CoarseMatcher {
+    <<module>>
+    +load_satellite_index(index_path, meta_path) tuple
+    +query_coarse(query_embedding, index, meta_df, top_k) list
+  }
+  class FineReranker {
+    <<module>>
+    +rerank_candidates(image, coarse, locatability) tuple
+  }
+  class RegionalStyleNet {
+    +embedding(x) Tensor
+    +forward(x) Tensor
+  }
+  class FusionEngine {
+    <<module>>
+    +PIPELINE_WEIGHTS : dict
+    +run_fusion(pipeline_outputs, locatability_score) GeolocationResult
+  }
+  class LocationCandidate {
+    +lat : float
+    +lon : float
+    +confidence : float
+    +source : str
+    +evidence : str
+    +radius_km : float
+  }
+  class RegionPrior {
+    +region_name : str
+    +confidence : float
+    +source : str
+    +evidence : str
+  }
+  class PipelineOutput {
+    +pipeline : str
+    +ran : bool
+    +candidates : list
+    +region_priors : list
+    +regions_excluded : bool
+    +notes : str
+  }
+  class RankedCandidate {
+    +rank : int
+    +coords : tuple
+    +estimated_radius_km : float
+    +composite_score : float
+    +evidence_chain : list
+    +pipeline_contributions : dict
+  }
+  class GeolocationResult {
+    +ranked_candidates : list
+    +locatability_score : float
+    +tampered_region_ocr_exclusion : bool
+    +pipeline_status : dict
+  }
+  Backend --> MetadataPipeline
+  Backend --> OcrEngine
+  Backend --> OcrGazetteerPipeline
+  Backend --> Pipeline3Orchestrator
+  OcrGazetteerPipeline --> LandmarkSearch
+  LandmarkSearch --> PoiIndex
+  Pipeline3Orchestrator --> GeoClipLocator
+  Pipeline3Orchestrator --> StreetRetrieval
+  Pipeline3Orchestrator --> CoarseMatcher
+  Pipeline3Orchestrator --> FineReranker
+  FineReranker --> RegionalStyleNet
+  PipelineOutput "1" o-- "*" LocationCandidate
+  PipelineOutput "1" o-- "*" RegionPrior
+  FusionEngine ..> PipelineOutput : consumes
+  FusionEngine ..> GeolocationResult : returns
+  GeolocationResult "1" o-- "0..5" RankedCandidate
+```
+
+------------------------------------------------------------------------------------------------
+D11  Sequence diagram, UC-4 Geolocate Image
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+sequenceDiagram
+  participant Eng as engine.run_case
+  participant BE as backend
+  participant P1 as Pipeline 1
+  participant OCR as ocr_engine
+  participant P2 as Pipeline 2
+  participant P3 as Pipeline 3
+  participant GC as geoclip_locator
+  participant SR as street_retrieval
+  participant FU as fusion_engine
+  Eng->>BE: run_pipeline1(metadata_report)
+  BE->>P1: run_metadata_pipeline()
+  P1-->>Eng: candidates (GPS, IPTC) + priors (timezone)
+  Eng->>BE: run_pipeline2_dual(image, tamper_mask, area)
+  BE->>OCR: run_multiscript_ocr(image) (EN + UR, once)
+  OCR-->>BE: detections
+  BE->>BE: drop boxes >= 30% inside the mask
+  BE->>P2: resolve gated detections
+  BE->>P2: resolve all detections
+  P2-->>Eng: gated output (red), ungated output (blue)
+  Eng->>BE: run_pipeline3(image, area)
+  BE->>P3: run_visual_pipeline()
+  P3->>GC: locate(image, area)
+  GC-->>P3: clusters, P(ground), locatability, P(Pakistan)
+  alt ground-level photo (P(ground) >= 0.3)
+    P3->>SR: search(retrieval_embedding(image))
+    SR-->>P3: street groups
+    P3->>P3: _gate_street(street, geoclip)
+  else aerial photo
+    P3->>P3: SigLIP + FAISS satellite match, re-rank
+  end
+  P3-->>Eng: candidates, priors, locatability
+  Eng->>FU: run_fusion([P1, P2 gated, P3], locatability)
+  FU-->>Eng: top 5 RankedCandidates (red)
+  Eng->>FU: run_fusion([P1, P2 ungated, P3]) if text was excluded
+  FU-->>Eng: top 5 (blue)
+  Eng->>Eng: drop candidates outside the search area, build case
+```
+
+------------------------------------------------------------------------------------------------
+D12  Object diagram, UC-4 (street photo with readable signage)
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+classDiagram
+  class p1_PipelineOutput {
+    pipeline = "metadata"
+    ran = true
+    candidates = 0
+    region_priors = 1
+  }
+  class tz_RegionPrior {
+    region_name = "Pakistan"
+    confidence = 0.60
+    source = "TIMEZONE"
+  }
+  class p2_PipelineOutput {
+    pipeline = "ocr"
+    ran = true
+    regions_excluded = false
+  }
+  class expo_LocationCandidate {
+    lat = 24.8924
+    lon = 67.0738
+    confidence = 0.78
+    source = "OCR_OSM_LANDMARK"
+    radius_km = 0.3
+  }
+  class p3_PipelineOutput {
+    pipeline = "visual"
+    ran = true
+  }
+  class geoclip_LocationCandidate {
+    lat = 24.90
+    lon = 67.05
+    confidence = 0.52
+    source = "VISUAL_GEOCLIP"
+    radius_km = 9.6
+  }
+  class top_RankedCandidate {
+    rank = 1
+    coords = 24.8924, 67.0738
+    composite_score = 0.43
+    estimated_radius_km = 0.3
+  }
+  p1_PipelineOutput o-- tz_RegionPrior
+  p2_PipelineOutput o-- expo_LocationCandidate
+  p3_PipelineOutput o-- geoclip_LocationCandidate
+  expo_LocationCandidate --> top_RankedCandidate : anchor of cluster
+```
+
+------------------------------------------------------------------------------------------------
+D13  Class diagram, UC-5 Review Report and Map
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+classDiagram
+  class AppJs {
+    <<module>>
+    +openCase(case)
+    +renderForensics(case)
+    +renderEvidence(case)
+    +renderMeta(case)
+    +renderMap(case)
+    +focusCandidate(sel)
+    +renderIntel(candidate)
+    +drawLandmarks(intel)
+  }
+  class Leaflet {
+    <<library>>
+    +map()
+    +circle()
+    +marker()
+    +flyToBounds()
+  }
+  class Api {
+    +get_case() dict
+    +location_intel(lat, lon, radius_km) dict
+  }
+  class Intel {
+    <<module>>
+    +location_intel(lat, lon, radius_km, online, radius_cap_km) dict
+    -_nominatim(lat, lon) dict
+    -_photon(lat, lon, radius_km) tuple
+    -_overpass(lat, lon, radius_m) dict
+    -_offline(lat, lon, radius_km) list
+  }
+  class Case {
+    +case_id : str
+    +image : dict
+    +forensics : dict
+    +geolocation : dict
+    +threat_count : int
+  }
+  class ForensicCard {
+    +key : str
+    +title : str
+    +status : str
+    +metric : str
+    +summary : str
+    +reliability : dict
+    +image : str
+  }
+  AppJs --> Api
+  AppJs --> Leaflet
+  Api --> Intel
+  Api ..> Case : returns
+  Case "1" *-- "*" ForensicCard
+```
+
+------------------------------------------------------------------------------------------------
+D14  Sequence diagram, UC-5 Review Report and Map
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+sequenceDiagram
+  actor Analyst
+  participant UI as app.js
+  participant Map as Leaflet map
+  participant Api as Api
+  participant Intel as intel.py
+  participant OSM as OpenStreetMap services
+  Api-->>UI: PK.onComplete(case_id)
+  UI->>Api: get_case()
+  Api-->>UI: case
+  UI->>UI: renderForensics, renderEvidence, renderMeta
+  UI->>Map: renderMap: circles + pins (red, blue)
+  UI->>UI: focusCandidate(rank 1)
+  Analyst->>UI: click a candidate
+  UI->>Map: flyToBounds(pin, about 1.5 km)
+  UI->>Api: location_intel(lat, lon, radius_km)
+  Api->>Intel: location_intel(..., online, cap 5 km)
+  alt online intel on and reachable
+    Intel->>OSM: Photon reverse (5 points), Nominatim reverse, Overpass
+    OSM-->>Intel: landmarks, roads, address, zone
+  else offline
+    Intel->>Intel: _offline(): built-in gazetteer
+  end
+  Intel-->>Api: intel (formatted distances)
+  Api-->>UI: intel
+  UI->>Map: drawLandmarks(major landmarks)
+  UI-->>Analyst: LOCATION INTEL panel
+```
+
+------------------------------------------------------------------------------------------------
+D15  Class diagram, UC-6 Manage Case Files
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+classDiagram
+  class Api {
+    -_case : dict
+    +save_case(intel, analyst_notes) dict
+    +list_cases() list
+    +open_case(case_id) dict
+    +delete_case(case_id) dict
+  }
+  class Cases {
+    <<module>>
+    -_ID : regex PKG-yyyymmdd-hhmmss
+    -_dir(cases_dir, case_id) str
+    +save_case(cases_dir, case, image_path) str
+    +list_cases(cases_dir) list
+    +load_case(cases_dir, case_id) dict
+    +delete_case(cases_dir, case_id)
+  }
+  class Config {
+    <<module>>
+    +load_settings() dict
+  }
+  class CaseSummary {
+    +case_id : str
+    +created : str
+    +filename : str
+    +threat_count : int
+    +score_text : str
+    +top_location : dict
+  }
+  Api --> Cases
+  Api --> Config : cases_dir
+  Cases ..> CaseSummary : list_cases()
+```
+
+------------------------------------------------------------------------------------------------
+D16  Sequence diagram, UC-6 Manage Case Files
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+sequenceDiagram
+  actor Analyst
+  participant UI as app.js
+  participant Api as Api
+  participant C as cases.py
+  participant FS as File system
+  Analyst->>UI: SAVE CASE FILE (with notes)
+  UI->>Api: save_case(intel, notes)
+  Api->>C: save_case(cases_dir, case, image_path)
+  C->>C: _dir(): validate case id
+  C->>FS: copy evidence image
+  C->>FS: write case.json.tmp, then rename to case.json
+  C-->>Api: folder path
+  Api-->>UI: {saved}
+  Analyst->>UI: open CASE FILES
+  UI->>Api: list_cases()
+  Api->>C: list_cases(cases_dir)
+  C->>FS: read every case.json
+  C-->>UI: summaries
+  Analyst->>UI: OPEN or DELETE
+  alt open
+    UI->>Api: open_case(id)
+    Api->>C: load_case(id)
+    C-->>UI: case, report rendered again
+  else delete (after confirm)
+    UI->>Api: delete_case(id)
+    Api->>C: delete_case(id)
+    C->>FS: remove the case folder
+  end
+```
+
+------------------------------------------------------------------------------------------------
+D17  Class diagram, UC-7 Configure System
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+classDiagram
+  class Api {
+    +get_system_status() dict
+    +get_settings() dict
+    +save_settings(changes) dict
+    +open_folder(which) dict
+  }
+  class Config {
+    <<module>>
+    +FROZEN : bool
+    +APP_ROOT : str
+    +MODELS_DIR : str
+    +DEFAULTS : dict
+    +apply_model_env()
+    +load_settings() dict
+    +save_settings(changes) dict
+    +data_paths(settings) dict
+  }
+  class Settings {
+    +data_dir : str
+    +cases_dir : str
+    +online_intel : bool
+    +map_style : str
+    +landmark_radius_cap_km : float
+  }
+  class ComponentStatus {
+    +group : str
+    +name : str
+    +ok : bool
+    +detail : str
+  }
+  Api --> Config
+  Config ..> Settings : settings.json
+  Api ..> ComponentStatus : get_system_status()
+```
+
+------------------------------------------------------------------------------------------------
+D18  Sequence diagram, UC-7 Configure System
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+sequenceDiagram
+  actor Analyst
+  participant UI as app.js
+  participant Api as Api
+  participant Cfg as config.py
+  participant FS as settings.json
+  Analyst->>UI: open SYSTEM
+  UI->>Api: get_system_status()
+  Api->>Cfg: load_settings(), data_paths()
+  Api->>Api: check model files and packages per component
+  Api-->>UI: components, offline list, settings
+  UI-->>Analyst: module list + settings form
+  Analyst->>UI: change settings, SAVE SETTINGS
+  UI->>Api: save_settings(changes)
+  Api->>Cfg: save_settings(changes)
+  Cfg->>Cfg: keep only known keys
+  Cfg->>FS: write settings.json
+  Cfg-->>UI: saved settings
+  UI-->>Analyst: SETTINGS SAVED
+```
+
+------------------------------------------------------------------------------------------------
+D19  Complete class diagram (Chapter 6, Complete Class Diagram)  - print on A3 if needed
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+classDiagram
+  direction LR
+  class Api {
+    +get_system_status()
+    +pick_media()
+    +load_dropped()
+    +get_search_areas()
+    +start_analysis()
+    +get_case()
+    +location_intel()
+    +save_case()
+    +list_cases()
+    +open_case()
+    +delete_case()
+    +save_settings()
+    +open_folder()
+  }
+  class Engine {
+    <<module>>
+    +run_case()
+    +build_forensic_cards()
+    +humanize()
+    +pct()
+  }
+  class Intel {
+    <<module>>
+    +location_intel()
+  }
+  class Cases {
+    <<module>>
+    +save_case()
+    +list_cases()
+    +load_case()
+    +delete_case()
+  }
+  class Config {
+    <<module>>
+    +load_settings()
+    +save_settings()
+    +apply_model_env()
+  }
+  class Backend {
+    <<facade>>
+    +run_forensics()
+    +run_pipeline1()
+    +run_pipeline2_dual()
+    +run_pipeline3()
+  }
+  class ForensicPipeline {
+    <<module>>
+    +run_forensics()
+    +build_handoff()
+  }
+  class ImageBundle {
+    +bgr
+    +gray
+    +file_format
+    +is_jpeg()
+  }
+  class Adapters {
+    <<module>>
+    +run_ela_module()
+    +run_mexa_module()
+    +run_prnu_module()
+    +run_ccmad_module()
+    +run_castle_module()
+    +run_edit_loc_module()
+  }
+  class ElaEngine {
+    <<module>>
+    +run_ela()
+  }
+  class TamperNetTwoStream {
+    +forward()
+  }
+  class Mexa {
+    <<module>>
+    +run_mexa()
+  }
+  class PrnuModule {
+    <<module>>
+    +analyze_image()
+  }
+  class CcMad {
+    <<module>>
+    +run_ccmad()
+  }
+  class TAPHead {
+    +forward()
+  }
+  class Castle {
+    <<module>>
+    +run_castle()
+  }
+  class EditLocNet {
+    +forward()
+  }
+  class GapX3 {
+    <<module>>
+    +run_gap_x3()
+  }
+  class MetadataPipeline {
+    <<module>>
+    +run_metadata_pipeline()
+  }
+  class OcrEngine {
+    <<module>>
+    +run_multiscript_ocr()
+  }
+  class OcrGazetteerPipeline {
+    <<module>>
+    +run_ocr_gazetteer_pipeline()
+  }
+  class LandmarkSearch {
+    <<module>>
+    +search()
+  }
+  class Gazetteer {
+    +lookup()
+  }
+  class GazetteerEntry {
+    +canonical_name
+    +entity_type
+    +lat
+    +lon
+  }
+  class Pipeline3Orchestrator {
+    <<module>>
+    +run_visual_pipeline()
+  }
+  class GeoClipLocator {
+    <<module>>
+    +locate()
+    +retrieval_embedding()
+  }
+  class StreetRetrieval {
+    <<module>>
+    +search()
+  }
+  class CoarseMatcher {
+    <<module>>
+    +query_coarse()
+  }
+  class FineReranker {
+    <<module>>
+    +rerank_candidates()
+  }
+  class RegionalStyleNet {
+    +embedding()
+    +forward()
+  }
+  class FusionEngine {
+    <<module>>
+    +run_fusion()
+  }
+  class LocationCandidate {
+    +lat
+    +lon
+    +confidence
+    +source
+    +evidence
+    +radius_km
+  }
+  class RegionPrior {
+    +region_name
+    +confidence
+    +source
+  }
+  class PipelineOutput {
+    +pipeline
+    +ran
+    +candidates
+    +region_priors
+  }
+  class RankedCandidate {
+    +rank
+    +coords
+    +composite_score
+    +evidence_chain
+  }
+  class GeolocationResult {
+    +ranked_candidates
+    +locatability_score
+  }
+  Api --> Engine
+  Api --> Intel
+  Api --> Cases
+  Api --> Config
+  Engine --> Backend
+  Engine --> FusionEngine
+  Backend --> ForensicPipeline
+  Backend --> MetadataPipeline
+  Backend --> OcrEngine
+  Backend --> OcrGazetteerPipeline
+  Backend --> Pipeline3Orchestrator
+  ForensicPipeline --> ImageBundle
+  ForensicPipeline --> Adapters
+  ForensicPipeline --> GapX3
+  Adapters --> ElaEngine
+  Adapters --> Mexa
+  Adapters --> PrnuModule
+  Adapters --> CcMad
+  Adapters --> Castle
+  Adapters --> EditLocNet
+  ElaEngine --> TamperNetTwoStream
+  CcMad --> TAPHead
+  OcrGazetteerPipeline --> LandmarkSearch
+  OcrGazetteerPipeline --> Gazetteer
+  Gazetteer o-- GazetteerEntry
+  Pipeline3Orchestrator --> GeoClipLocator
+  Pipeline3Orchestrator --> StreetRetrieval
+  Pipeline3Orchestrator --> CoarseMatcher
+  Pipeline3Orchestrator --> FineReranker
+  FineReranker --> RegionalStyleNet
+  PipelineOutput o-- LocationCandidate
+  PipelineOutput o-- RegionPrior
+  FusionEngine ..> PipelineOutput
+  FusionEngine ..> GeolocationResult
+  GeolocationResult o-- RankedCandidate
+```
+
+------------------------------------------------------------------------------------------------
+D20  Entity relationship diagram of a case file (Chapter 6, Data Design)
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+erDiagram
+  CASE ||--|| IMAGE_INFO : has
+  CASE ||--|| FORENSIC_RESULT : has
+  CASE ||--|| GEOLOCATION_RESULT : has
+  CASE ||--o{ INTEL : "caches"
+  FORENSIC_RESULT ||--|{ FORENSIC_CARD : contains
+  FORENSIC_RESULT ||--o{ PRIORITY_FLAG : raises
+  FORENSIC_RESULT ||--|{ MODULE_STATUS : records
+  FORENSIC_RESULT ||--o{ METADATA_ROW : lists
+  GEOLOCATION_RESULT ||--o{ CANDIDATE : "ranks (red)"
+  GEOLOCATION_RESULT ||--o{ CANDIDATE_NO_ELA : "ranks (blue)"
+  GEOLOCATION_RESULT ||--|{ PIPELINE_NOTE : records
+  CANDIDATE ||--|{ EVIDENCE : "evidence chain"
+  CANDIDATE ||--|{ CONTRIBUTION : "per pipeline"
+  INTEL ||--o{ LANDMARK : lists
+  INTEL ||--o{ ROAD : lists
+  CASE {
+    string case_id PK "PKG-yyyymmdd-hhmmss"
+    string created
+    float duration_s
+    int threat_count
+    string analyst_notes
+  }
+  IMAGE_INFO {
+    string filename
+    string format
+    int width
+    int height
+    int filesize
+    string source_path
+  }
+  FORENSIC_RESULT {
+    bool available
+    float score
+    string score_text
+    int anomaly_count
+  }
+  FORENSIC_CARD {
+    string key
+    string title
+    string module
+    string status
+    string metric
+    string summary
+    string reliability_level
+  }
+  PRIORITY_FLAG {
+    string signal
+    string priority
+    string message
+  }
+  MODULE_STATUS {
+    string module
+    bool ok
+    float seconds
+    string error
+  }
+  METADATA_ROW {
+    string label
+    string value
+  }
+  GEOLOCATION_RESULT {
+    float locatability
+    bool no_ela_same
+    int ocr_text_regions_excluded
+    string area_text
+    int dropped_outside_area
+  }
+  CANDIDATE {
+    int rank
+    float lat
+    float lon
+    float radius_km
+    float score
+    string province
+  }
+  CANDIDATE_NO_ELA {
+    int rank
+    float lat
+    float lon
+    float score
+  }
+  EVIDENCE {
+    string text
+  }
+  CONTRIBUTION {
+    string pipeline
+    string value
+  }
+  PIPELINE_NOTE {
+    string pipeline
+    bool ran
+    int candidates
+    string notes
+  }
+  INTEL {
+    string street
+    string area
+    string city
+    string district
+    string province
+    string zone
+    string source
+  }
+  LANDMARK {
+    string name
+    string kind
+    float lat
+    float lon
+    float distance_km
+    bool major
+  }
+  ROAD {
+    string name
+    string kind
+    float distance_km
+  }
+```
+
+------------------------------------------------------------------------------------------------
+D21  Operational diagram (Chapter 8, Operational Diagram)
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+flowchart LR
+  S(["Suspicious image received<br/>(social media, report, seized device)"]) --> L["Analyst loads the image<br/>into PAKGEO // Gap X3"]
+  L --> A{"Search area<br/>known?"}
+  A -->|yes| SA["Select province / city / radius"] --> R
+  A -->|no| R["Run forensic analysis"]
+  R --> F["Forensics Engine on the laptop<br/>ELA, MEXA, PRNU, CC-MAD, CASTLE, EDIT-LOC"]
+  F --> G["Geolocation Engine<br/>metadata, OCR, GeoCLIP, street index"]
+  G --> M["Report + tactical map"]
+  M --> I{"Network<br/>available?"}
+  I -->|yes| O[("OpenStreetMap<br/>address, landmarks, map tiles")] --> V
+  I -->|no| OF["Offline gazetteer"] --> V
+  V["Analyst reviews cards, flags,<br/>evidence chain and location intel"] --> D{"Decision"}
+  D --> C["Save case file with notes"]
+  D --> E["Escalate / brief command"]
+  C --> AR[("Case archive<br/>cases folder")]
+```
+
+------------------------------------------------------------------------------------------------
+D22  Component diagram (Chapter 8, Component Diagram)
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+flowchart TB
+  subgraph APP["PAKGEO.exe"]
+    UIC["[component]<br/>Desktop UI<br/>(HTML/JS/Leaflet)"]
+    APIC["[component]<br/>Api / Analysis Runner<br/>(main.py, engine.py)"]
+    FAC["[component]<br/>Backend Facade<br/>(backend.py)"]
+    subgraph FEC["[component] Forensics Engine"]
+      IELA["ELA"]
+      IMEXA["MEXA"]
+      IPRNU["PRNU-PAD"]
+      ICC["CC-MAD"]
+      ICAS["CASTLE"]
+      IEL["EDIT-LOC"]
+      IGX["Gap X3"]
+    end
+    subgraph PGC["[component] Geolocation Engine"]
+      IP1["Pipeline 1"]
+      IP2["Pipeline 2"]
+      IP3["Pipeline 3"]
+      IFU["Fusion"]
+    end
+    INTC["[component]<br/>Location Intel<br/>(intel.py)"]
+    CASC["[component]<br/>Case Store<br/>(cases.py)"]
+  end
+  MODS[("[artifact] models folder")]
+  DATA[("[artifact] data folder")]
+  OSMS(("OpenStreetMap APIs"))
+  UIC -->|js_api calls| APIC
+  APIC -->|run_forensics, run_pipeline| FAC
+  FAC -->|run_forensics| FEC
+  FAC -->|PipelineOutput| PGC
+  FEC -->|hand-off: mask + metadata| PGC
+  APIC -->|location_intel| INTC
+  APIC -->|save, load| CASC
+  INTC -->|HTTPS| OSMS
+  FEC --> MODS
+  PGC --> MODS
+  PGC --> DATA
+```
+
+------------------------------------------------------------------------------------------------
+D23  Deployment diagram (Chapter 8, Deployment Diagram and Strategy)
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+flowchart LR
+  subgraph PC["«device» Analyst laptop (Windows 10, CPU only)"]
+    subgraph OS["«execution environment» Microsoft Edge WebView2 + Python runtime (bundled)"]
+      EXE["«artifact» PAKGEO.exe<br/>+ _internal libraries"]
+    end
+    DATA[("«artifact» PAKGEO/data<br/>FAISS index 763 MB, street index 164 MB,<br/>OSM places, boundaries, regional style")]
+    MOD[("«artifact» PAKGEO/models<br/>CLIP ViT-L/14, SigLIP, PaddleOCR")]
+    CASES[("«artifact» PAKGEO/cases<br/>case.json + evidence")]
+    LOGS[("«artifact» PAKGEO/logs<br/>pakgeo.log, selftest.json")]
+    EXE --> DATA
+    EXE --> MOD
+    EXE --> CASES
+    EXE --> LOGS
+  end
+  subgraph NET["«cloud» Internet (optional)"]
+    NOM["Nominatim"]
+    PHO["Photon"]
+    OVP["Overpass"]
+    TIL["OSM tile server"]
+  end
+  subgraph TRAIN["«cloud» Google Colab / Kaggle (offline, development only)"]
+    NB["Training notebooks<br/>T4 GPU"]
+  end
+  EXE -->|HTTPS, optional| NOM
+  EXE -->|HTTPS, optional| PHO
+  EXE -->|HTTPS, optional| OVP
+  EXE -->|HTTPS, optional| TIL
+  NB -.->|model files copied at build time| MOD
+  NB -.->|indexes copied at build time| DATA
+```
+
+------------------------------------------------------------------------------------------------
+D24  State transition diagram of the user interface (Chapter 8)
+------------------------------------------------------------------------------------------------
+```
+%%{init: {"theme": "default", "themeVariables": {"fontFamily": "Arial", "fontSize": "14px"}, "class": {"htmlLabels": false}}}%%
+stateDiagram-v2
+  [*] --> Command : application starts
+  Command --> Acquisition : NEW ANALYSIS
+  Command --> CaseFiles : CASE FILES
+  Command --> System : SYSTEM STATUS
+  Acquisition --> MediaLoaded : valid image selected / dropped
+  Acquisition --> Acquisition : invalid file (error toast)
+  MediaLoaded --> MediaLoaded : set search area
+  MediaLoaded --> Scanning : RUN FORENSIC ANALYSIS
+  Scanning --> Report : onComplete
+  Scanning --> Acquisition : onFailed (error toast)
+  state Report {
+    [*] --> ForensicsTab
+    ForensicsTab --> GeolocationTab
+    GeolocationTab --> EvidenceTab
+    EvidenceTab --> MetadataTab
+    MetadataTab --> ForensicsTab
+    GeolocationTab --> CandidateSelected : click candidate
+    CandidateSelected --> CandidateSelected : intel loaded
+  }
+  Report --> Report : SAVE CASE FILE
+  Report --> CaseFiles : CASE FILES
+  CaseFiles --> Report : OPEN case
+  CaseFiles --> CaseFiles : DELETE case
+  System --> System : SAVE SETTINGS
+  Report --> Acquisition : NEW ANALYSIS
+  CaseFiles --> Command
+  System --> Command
+```

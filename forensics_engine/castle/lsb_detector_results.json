@@ -1,0 +1,70 @@
+{
+ "train_photos": 1199,
+ "test_photos": 399,
+ "versions": {
+  "CASTLE alone (original)": {
+   "threshold_5pct_false_alarms": 0.9960907682336632,
+   "by_rate": {
+    "0.05": {
+     "auc": 0.5718839705780743,
+     "caught_at_5pct_false_alarms": 0.08270676691729323
+    },
+    "0.1": {
+     "auc": 0.5808788889517026,
+     "caught_at_5pct_false_alarms": 0.08270676691729323
+    },
+    "0.2": {
+     "auc": 0.5720284420323993,
+     "caught_at_5pct_false_alarms": 0.06766917293233082
+    },
+    "0.4": {
+     "auc": 0.5675372642131645,
+     "caught_at_5pct_false_alarms": 0.08270676691729323
+    }
+   }
+  },
+  "LSB branch alone": {
+   "threshold_5pct_false_alarms": 0.9055685842458969,
+   "by_rate": {
+    "0.05": {
+     "auc": 0.7254728299445354,
+     "caught_at_5pct_false_alarms": 0.10025062656641603
+    },
+    "0.1": {
+     "auc": 0.8891401435920627,
+     "caught_at_5pct_false_alarms": 0.3233082706766917
+    },
+    "0.2": {
+     "auc": 0.966759002770083,
+     "caught_at_5pct_false_alarms": 0.7268170426065163
+    },
+    "0.4": {
+     "auc": 0.9902952870899052,
+     "caught_at_5pct_false_alarms": 0.9298245614035088
+    }
+   }
+  },
+  "CASTLE + LSB branch": {
+   "threshold_5pct_false_alarms": 0.8886079031517974,
+   "by_rate": {
+    "0.05": {
+     "auc": 0.7295305934007952,
+     "caught_at_5pct_false_alarms": 0.09523809523809523
+    },
+    "0.1": {
+     "auc": 0.8897871244527358,
+     "caught_at_5pct_false_alarms": 0.3208020050125313
+    },
+    "0.2": {
+     "auc": 0.9669914133705191,
+     "caught_at_5pct_false_alarms": 0.7869674185463659
+    },
+    "0.4": {
+     "auc": 0.9910993021400619,
+     "caught_at_5pct_false_alarms": 0.9448621553884712
+    }
+   }
+  }
+ },
+ "castle_default_threshold_clean_flagged": 0.8972431077694235
+}

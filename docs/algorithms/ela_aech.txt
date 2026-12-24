@@ -1,0 +1,173 @@
+================================================================
+ALGORITHM: Adaptive ELA with Compression History Estimation
+================================================================
+
+INPUT  : suspect_image  (decompressed JPEG, RGB pixel array)
+OUTPUT : tamper_mask     (binary map — 1 = suspected edited region)
+         compression_history_report (dict, for audit/report logging)
+
+CONSTANTS:
+   MAX_HOPS        = 5          // max compression cycles we try to detect
+   DEFAULT_QFS     = [60,65,70,75,80,85,90,95]
+   BLOCK_SIZE      = 8
+   Z_THRESHOLD     = 2.5         // sensitivity of mask
+   CONFIDENCE_FLOOR = 0.15       // below this, stop counting hops
+
+
+----------------------------------------------------------------
+STAGE 1 — BLOCK ALIGNMENT RECOVERY
+----------------------------------------------------------------
+// Goal: find the true 8x8 JPEG grid, in case resizing/cropping
+// shifted it.
+
+FUNCTION find_best_alignment(image):
+    best_shift = (0,0)
+    best_score = -infinity
+
+    FOR dx in 0..7:
+        FOR dy in 0..7:
+            shifted   = shift_and_crop(image, dx, dy)
+            blocks    = split_into_8x8_blocks(shifted, channel=Y)
+            dct_grid  = [DCT2D(b) for b in blocks]
+            score     = comb_strength(dct_grid)   // see below
+            IF score > best_score:
+                best_score = score
+                best_shift = (dx, dy)
+
+    RETURN best_shift
+
+
+FUNCTION comb_strength(dct_grid):
+    // Build a histogram of coefficient values at a chosen
+    // low-frequency position (e.g. position (1,1) in each block).
+    // A correctly-aligned JPEG grid produces a "comb" pattern —
+    // regularly spaced spikes in this histogram, caused by
+    // quantization. We measure how strong/regular that comb is.
+    histogram = build_histogram(dct_grid, freq_position=(1,1))
+    RETURN fft_peak_energy(histogram)
+
+
+----------------------------------------------------------------
+STAGE 2 — COMPRESSION HISTORY FINGERPRINTING
+----------------------------------------------------------------
+// Goal: figure out how many times this image has been
+// JPEG-compressed, and at roughly what quality each time.
+
+FUNCTION estimate_compression_history(image, shift):
+    aligned     = shift_and_crop(image, shift)
+    histogram   = build_dct_histogram(aligned, bands=LOW_MID_FREQ_BANDS)
+    qf_sequence = []
+
+    FOR hop in 1..MAX_HOPS:
+        (q_step, confidence) = find_peak_spacing(histogram)
+
+        IF confidence < CONFIDENCE_FLOOR:
+            BREAK   // no more detectable compression layers
+
+        qf_estimate = quant_step_to_qf(q_step)
+        qf_sequence.append( (qf_estimate, confidence) )
+
+        // "peel off" this layer's signature so the next
+        // iteration can see the layer underneath it
+        histogram = remove_periodicity(histogram, q_step)
+
+    hop_count = length(qf_sequence)
+    RETURN qf_sequence, hop_count
+    // qf_sequence[0] = most recent compression (outermost)
+    // qf_sequence[1] = the one before that, etc.
+
+
+----------------------------------------------------------------
+STAGE 3 — MULTI-REFERENCE ADAPTIVE ELA
+----------------------------------------------------------------
+// Goal: instead of guessing one re-save quality (e.g. 95),
+// re-save at several qualities informed by Stage 2, and
+// combine the results.
+
+FUNCTION multi_reference_ela(image, qf_sequence):
+    candidate_qfs = [qf for (qf, conf) in qf_sequence] + DEFAULT_QFS
+    weighted_sum  = zeros_like(image)
+    total_weight  = 0
+
+    FOR qf in candidate_qfs:
+        recompressed = jpeg_recompress(image, quality=qf)
+        ela_i        = abs(image - recompressed)
+
+        weight = confidence_weight(qf, qf_sequence)
+        // qf's that matched Stage 2's estimates get higher weight;
+        // generic default QFs get a small baseline weight
+
+        weighted_sum += weight * ela_i
+        total_weight += weight
+
+    ela_combined = weighted_sum / total_weight
+    RETURN ela_combined
+
+
+----------------------------------------------------------------
+STAGE 4 — HOP-NORMALIZED ERROR MAP
+----------------------------------------------------------------
+// Goal: convert raw ELA brightness into "how unusual is this,
+// GIVEN how many compression hops this image has been through."
+
+FUNCTION hop_normalize(ela_combined, hop_count, qf_sequence):
+    // BASELINE_TABLE is built once, offline, during your
+    // experimental phase: take clean images, push them through
+    // 1, 2, 3... compression hops at known QFs, run multi-reference
+    // ELA on them, and record the mean/std-dev of the result.
+    // That gives you "what does normal background noise look like
+    // for N hops at QF sequence X."
+
+    (mu_baseline, sigma_baseline) = BASELINE_TABLE[hop_count, qf_sequence[0]]
+
+    z_map = (ela_combined - mu_baseline) / sigma_baseline
+    RETURN z_map
+    // z_map is now a "standard deviations above normal" map,
+    // not a raw brightness map
+
+
+----------------------------------------------------------------
+STAGE 5 — MASK GENERATION
+----------------------------------------------------------------
+FUNCTION generate_mask(z_map):
+    raw_mask   = (z_map > Z_THRESHOLD)
+    clean_mask = morphological_open(raw_mask)    // remove speckle noise
+    clean_mask = morphological_close(clean_mask) // fill small holes
+    RETURN clean_mask
+
+
+----------------------------------------------------------------
+MAIN PIPELINE
+----------------------------------------------------------------
+FUNCTION run_aech_ela(suspect_image):
+
+    shift                    = find_best_alignment(suspect_image)
+    qf_sequence, hop_count   = estimate_compression_history(suspect_image, shift)
+    ela_combined             = multi_reference_ela(suspect_image, qf_sequence)
+    z_map                    = hop_normalize(ela_combined, hop_count, qf_sequence)
+    tamper_mask              = generate_mask(z_map)
+
+    compression_history_report = {
+        "block_alignment_shift" : shift,
+        "estimated_hop_count"   : hop_count,
+        "estimated_qf_sequence" : qf_sequence,
+        "z_map_max"             : max(z_map),
+        "z_map_mean"            : mean(z_map)
+    }
+
+    RETURN tamper_mask, compression_history_report
+
+
+----------------------------------------------------------------
+HANDOFF TO GEOLOCATION ENGINE — OCR MASKING
+----------------------------------------------------------------
+FUNCTION prepare_image_for_geolocation_ocr(image, tamper_mask):
+    masked_image = copy(image)
+
+    // Blank out (or neutral-fill) any region flagged as edited,
+    // so the geolocation engine's OCR/VLM module never reads
+    // text from a region that may have been tampered with
+    // (e.g. a faked street sign, altered license plate, etc.)
+    masked_image[tamper_mask == 1] = NEUTRAL_FILL_VALUE
+
+    RETURN masked_image

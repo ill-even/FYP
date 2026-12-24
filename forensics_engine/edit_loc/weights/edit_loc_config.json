@@ -1,0 +1,32 @@
+{
+ "infer_max_side": 512,
+ "map_threshold": 0.5,
+ "det_threshold": 0.88,
+ "min_region_frac": 0.002,
+ "metrics": {
+  "auc": 0.8663630822187959,
+  "fpr": 0.04790419161676647,
+  "tpr": 0.6167664670658682,
+  "pixel_f1": 0.6072630329115177,
+  "tpr_by_edit": {
+   "copy_move": 0.3157894736842105,
+   "inpaint_kandinsky22_blob": 0.875,
+   "inpaint_kandinsky22_head": 0.5,
+   "inpaint_kandinsky22_object": 0.5625,
+   "inpaint_sd15_blob": 0.5454545454545454,
+   "inpaint_sd15_head": 0.4,
+   "inpaint_sd15_object": 0.5280898876404494,
+   "removal": 0.96,
+   "splice": 0.7358490566037735
+  }
+ },
+ "n_train": 7330,
+ "n_val": 668,
+ "generators": [
+  "sd15",
+  "kandinsky22"
+ ],
+ "data": "COCO val2017 + diffusion inpainting (SD 1.5 / Kandinsky 2.2) + copy-move/splice/removal",
+ "trained": "2026-10-24",
+ "infer_max_side_note": "512 not 1024: trained on COCO-sized photos (<=640 px); at 1024 px 9/32 genuine street photos were flagged, at 512 px 1/32 (2026-10-24)"
+}
