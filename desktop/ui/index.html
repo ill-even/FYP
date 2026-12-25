@@ -166,7 +166,8 @@
       <div class="card panel-pad"><h4>MODULES</h4><div id="sys-comps"></div></div>
       <div class="card panel-pad"><h4>SETTINGS</h4>
         <div class="form-row"><label class="toggle"><input type="checkbox" id="set-online"> Online location intel (OpenStreetMap: address, landmarks, roads)</label></div>
-        <div class="form-row"><label class="toggle"><input type="checkbox" id="set-ai"> AI vision assist (sends the photo to the Claude API for a location estimate; needs an API key and internet)</label></div>
+        <div class="form-row"><label class="toggle"><input type="checkbox" id="set-ai"> AI vision assist (a vision-language model reads the signs and names the place; the name is looked up in the offline map data)</label></div>
+        <div class="form-row"><label>AI VISION MODEL</label><select id="set-ai-backend"><option value="ollama">Local model on this PC (Ollama, Qwen2.5-VL 7B, offline)</option><option value="claude">Claude API (sends the photo online, needs a key)</option></select></div>
         <div class="form-row"><label>ANTHROPIC API KEY</label><input type="password" id="set-ai-key" placeholder="sk-ant-..." autocomplete="off"></div>
         <div class="form-row"><label>MAP STYLE</label><select id="set-map"><option value="standard">Standard (OpenStreetMap)</option><option value="dark">Dark ops</option></select></div>
         <div class="form-row"><label>LANDMARK SEARCH RADIUS CAP (KM)</label><input type="number" id="set-radius" min="0.5" max="25" step="0.5"></div>

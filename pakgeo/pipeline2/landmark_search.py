@@ -68,6 +68,41 @@ _MAJOR = {"amenity", "tourism", "historic", "leisure", "railway", "aeroway", "pu
           "natural", "place", "waterway", "healthcare"}
 _MINOR_AMENITY = {"restaurant", "cafe", "fast_food", "fuel", "atm", "pharmacy", "bank", "parking", "toilets"}
 
+# Institutions known by their initials. A sign that says only "UIT" can never match "Usman Institute of Technology" word
+# by word (online it went to Amritsar, offline to nothing), so an upper-case acronym on a sign adds the institution's
+# campuses directly. Only acronyms that name one institution are listed ("FAST" alone is 310 fast-food places; "KU", "PU",
+# "UET" are too short or have too many campuses). Names and coordinates are copied from the offline OSM index; with
+# several campuses, the usual city-context rule below decides between them.
+ACRONYMS = {
+    "UIT": [("Usman Institute of Technology", 24.927797, 67.108741)],
+    "NED": [("NED University of Engineering and Technology", 24.932759, 67.110210),
+            ("NED University (City Campus)", 24.853527, 67.014823)],
+    "NUST": [("National University of Sciences and Technology (NUST)", 33.644396, 72.990574)],
+    "LUMS": [("Lahore University of Management Sciences", 31.470110, 74.411361)],
+    "IBA": [("Institute of Business Administration Karachi Main Campus", 24.940637, 67.114355),
+            ("Institute of Business Administration, City Campus", 24.867047, 67.025660),
+            ("Institute of Business Administration Sukkur", 26.843737, 68.108471)],
+    "NUCES": [("FAST National University of Computer and Emerging Sciences, Karachi", 24.856945, 67.264764),
+              ("FAST National University of Computer and Emerging Sciences, Islamabad", 33.656531, 73.016397)],
+    "SSUET": [("Sir Syed University of Engineering and Technology", 24.915408, 67.092451)],
+    "DUHS": [("Dow University of Health Sciences", 24.857933, 67.011132)],
+    "KEMU": [("King Edward Medical University", 31.570638, 74.313997)],
+    "LUMHS": [("Liaquat University of Medical & Health Sciences", 25.432775, 68.269815)],
+    "GCU": [("Government College University, Lahore", 31.573097, 74.307796),
+            ("Government College University Faisalabad", 31.415187, 73.068350)],
+}
+ACRONYM_SCORE = 0.95          # the sign shows only the initials: slightly less certain than the whole name
+
+
+def _acronym_matches(phrase):
+    out = []
+    for word in dict.fromkeys(re.findall(r"\b[A-Z]{3,6}\b", phrase)):
+        for name, lat, lon in ACRONYMS.get(word, ()):
+            out.append({"name": name, "key": "amenity", "value": "university", "lat": lat, "lon": lon,
+                        "score": ACRONYM_SCORE, "source": f"OpenStreetMap (offline, acronym '{word}')"})
+    return out
+
+
 _index = None
 _index_lock = threading.Lock()
 
@@ -258,16 +293,18 @@ def search(detections, context_cities=(), area=None, online=False, data_dir=None
     for phrase, det_conf in build_phrases(detections):
         toks = _norm_tokens(phrase)
         dist = _distinctive(toks, city_words)
-        if not dist:
-            continue
-        if len(toks) == 1 and (det_conf < SINGLE_WORD_MIN_CONF or len(toks[0]) < 4):
-            continue                              # a lone low-confidence word is usually an OCR misread
-        if PHOTO_CREDIT.search(phrase):
-            continue
+        acro = _acronym_matches(phrase)
+        if not acro:
+            if not dist:
+                continue
+            if len(toks) == 1 and (det_conf < SINGLE_WORD_MIN_CONF or len(toks[0]) < 4):
+                continue                          # a lone low-confidence word is usually an OCR misread
+            if PHOTO_CREDIT.search(phrase):
+                continue
         core = " ".join(t for t in toks if t not in city_words)
         rarest = min((len(idx.by_token.get(t, ())) for t in dist if idx.by_token.get(t)), default=0) if idx else 0
-        found = []
-        if idx:
+        found = list(acro)
+        if idx and dist:
             cand = set()
             for t in dist:
                 cand.update(idx.by_token.get(t, ()))

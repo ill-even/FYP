@@ -36,8 +36,9 @@ DEFAULTS = {
     "online_intel": True,          # OpenStreetMap reverse geocoding + nearby landmarks
     "map_style": "standard",       # "standard" or "dark" (same OSM tiles, darkened in the UI)
     "landmark_radius_cap_km": 5.0,
-    "ai_vision": False,            # optional: send the photo to the Claude API for a location estimate
-    "anthropic_api_key": "",       # used only when ai_vision is on (ANTHROPIC_API_KEY env var also works)
+    "ai_vision": False,            # optional: ask a vision-language model where the photo was taken
+    "ai_vision_backend": "ollama", # "ollama": local model on this PC (nothing leaves it); "claude": Claude API (needs a key)
+    "anthropic_api_key": "",       # used only with the claude backend (ANTHROPIC_API_KEY env var also works)
 }
 
 

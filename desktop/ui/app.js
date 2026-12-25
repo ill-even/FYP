@@ -101,11 +101,13 @@ async function loadSystem() {
   $("#set-online").checked = !!s.online_intel; $("#set-map").value = s.map_style; $("#set-radius").value = s.landmark_radius_cap_km;
   $("#set-data").value = s.data_dir; $("#set-cases").value = s.cases_dir;
   $("#set-ai").checked = !!s.ai_vision; $("#set-ai-key").value = s.anthropic_api_key || "";
+  $("#set-ai-backend").value = s.ai_vision_backend || "ollama";
 }
 $("#btn-save-settings").onclick = async () => {
   S.settings = await api().save_settings({ online_intel: $("#set-online").checked, map_style: $("#set-map").value,
     landmark_radius_cap_km: parseFloat($("#set-radius").value) || 5, data_dir: $("#set-data").value, cases_dir: $("#set-cases").value,
-    ai_vision: $("#set-ai").checked, anthropic_api_key: $("#set-ai-key").value.trim() });
+    ai_vision: $("#set-ai").checked, ai_vision_backend: $("#set-ai-backend").value,
+    anthropic_api_key: $("#set-ai-key").value.trim() });
   toast("SETTINGS SAVED"); loadSystem();
 };
 $("#btn-open-data").onclick = () => api().open_folder("data");

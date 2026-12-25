@@ -1,4 +1,5 @@
-"""Optional AI vision assist: asks a large vision-language model (Claude, Anthropic API) where the photo was taken.
+"""Optional AI vision assist: asks a vision-language model where the photo was taken (a local model through Ollama, or
+the Claude API with a key).
 
 A large model recognises landmarks, shop names, road signs, architecture and terrain from world knowledge and reasons
 over all of them at once, which is why it can often name the exact spot. This module is OFF unless an API key is set
@@ -129,6 +130,35 @@ def ollama_ready(timeout=2.0):
         return False
     want = OLLAMA_MODEL if ":" in OLLAMA_MODEL else OLLAMA_MODEL + ":latest"
     return any(m.get("name") == want or m.get("model") == want for m in tags)
+
+
+def ollama_exe():
+    import shutil
+    cands = [shutil.which("ollama"), os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "Ollama", "ollama.exe")]
+    return next((c for c in cands if c and os.path.isfile(c)), None)
+
+
+def ensure_ollama(wait_s=15):
+    """Starts the Ollama server in the background if it is installed but not running (the tray app normally does this
+    at login). Returns True when the server answers with the model available."""
+    if ollama_ready():
+        return True
+    exe = ollama_exe()
+    if not exe:
+        return False
+    import subprocess
+    import time
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
+    try:
+        subprocess.Popen([exe, "serve"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags)
+    except OSError:
+        return False
+    t0 = time.time()
+    while time.time() - t0 < wait_s:
+        if ollama_ready():
+            return True
+        time.sleep(1)
+    return False
 
 
 def enabled():

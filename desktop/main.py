@@ -64,8 +64,7 @@ class Api:
              "ok": os.path.isfile(os.path.join(s["data_dir"], "landmark_index", "landmark_photo_embeddings.npy")),
              "detail": "Wikidata / Commons landmark photos (CLIP)"},
             {"group": "GEOLOCATION", "name": "AI vision assist (optional)", "ok": True,
-             "detail": ("on · Claude API" if s.get("ai_vision") and (s.get("anthropic_api_key") or os.environ.get("ANTHROPIC_API_KEY"))
-                        else "off (enable in settings with an API key)")},
+             "detail": self._ai_vision_detail(s)},
             {"group": "GEOLOCATION", "name": "Pipeline 3 · regional style",
              "ok": os.path.isfile(os.path.join(paths["regional_style"], "regional_style_model.pt")),
              "detail": self._style_detail(paths["regional_style"])},
@@ -73,6 +72,22 @@ class Api:
         offline = [c["name"] for c in comps if not c["ok"]]
         return {"components": comps, "offline": offline, "ready": not offline, "settings": s,
                 "app_root": config.APP_ROOT}
+
+    @staticmethod
+    def _ai_vision_detail(s):
+        if not s.get("ai_vision"):
+            return "off (enable in settings)"
+        if (s.get("ai_vision_backend") or "ollama") == "claude":
+            return ("on · Claude API" if s.get("anthropic_api_key") or os.environ.get("ANTHROPIC_API_KEY")
+                    else "on, but no API key set")
+        try:
+            from pakgeo.pipeline3 import ai_vision
+            if ai_vision.ollama_ready(timeout=1.0):
+                return f"on · local model ({ai_vision.OLLAMA_MODEL})"
+            return "on · local model not running (starts with the first case)" if ai_vision.ollama_exe() \
+                else "on, but Ollama is not installed"
+        except Exception as exc:
+            return f"on · status unknown ({type(exc).__name__})"
 
     @staticmethod
     def _style_detail(d):

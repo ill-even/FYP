@@ -576,6 +576,10 @@ def run_case(image_path, settings, progress=lambda **kw: None, area=None):
     paths = data_paths(settings)
     os.environ["PAKGEO_DATA_DIR"] = settings["data_dir"]      # POI table + province polygons live there
     os.environ["PAKGEO_AI_VISION"] = "1" if settings.get("ai_vision") else "0"
+    os.environ["PAKGEO_AI_VISION_BACKEND"] = settings.get("ai_vision_backend") or "ollama"
+    if settings.get("ai_vision") and os.environ["PAKGEO_AI_VISION_BACKEND"] == "ollama":
+        from pakgeo.pipeline3 import ai_vision
+        ai_vision.ensure_ollama()
     if settings.get("anthropic_api_key"):
         os.environ["ANTHROPIC_API_KEY"] = settings["anthropic_api_key"]
     area = normalize_area(area)
