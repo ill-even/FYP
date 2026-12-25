@@ -121,11 +121,23 @@ def _city_words():
     return words - {"city", "town", "center", "new", "old", "the", "of"}   # place-type words stay in the name
 
 
+# Offline place tables searched together: OpenStreetMap, plus Overture Maps Places when built
+# (tools/build_overture_places.py: Meta, Microsoft and other sources, many shops, schools and clinics OSM lacks)
+PLACE_TABLES = (("pk_osm_pois.parquet", "OpenStreetMap (offline)"),
+                ("pk_overture_places.parquet", "Overture Maps (offline)"))
+_COLS = ["name", "name_local", "name_ur", "key", "value", "lat", "lon"]
+
+
 class _Index:
-    def __init__(self, path):
+    def __init__(self, paths):
         import pandas as pd
-        df = pd.read_parquet(path)
-        self.rows = df.to_dict("records")
+        frames = []
+        for path, label in paths:
+            df = pd.read_parquet(path)
+            df = df[[c for c in _COLS if c in df.columns]].copy()
+            df["source"] = label
+            frames.append(df)
+        self.rows = pd.concat(frames, ignore_index=True).to_dict("records")
         self.city_words = _city_words()
         self.by_token = defaultdict(list)
         self.core, self.distinct = [], []
@@ -141,6 +153,10 @@ class _Index:
                     self.by_token[t].append(i)
             self.core.append(cores)
             self.distinct.append(distinct)
+        # one-word names of towns, villages, neighbourhoods and stations (OSM place, railway, public_transport, aeroway):
+        # a sign showing only such a name is valid
+        self.place_words = {c for r, cs in zip(self.rows, self.core)
+                            if r["key"] in ("place", "railway", "public_transport", "aeroway") for c in cs if " " not in c}
 
 
 def _get_index(data_dir=None):
@@ -149,9 +165,9 @@ def _get_index(data_dir=None):
         if _index is None:
             here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
             for d in filter(None, (data_dir, os.environ.get("PAKGEO_DATA_DIR"), os.path.join(here, "data"))):
-                p = os.path.join(d, "pk_osm_pois.parquet")
-                if os.path.isfile(p):
-                    _index = _Index(p)
+                paths = [(os.path.join(d, f), label) for f, label in PLACE_TABLES if os.path.isfile(os.path.join(d, f))]
+                if paths and paths[0][0].endswith("pk_osm_pois.parquet"):
+                    _index = _Index(paths)
                     break
             else:
                 _index = False
@@ -224,14 +240,37 @@ def _sign_supports(name, phrase_tokens, city_words):
     from rapidfuzz import fuzz
     name_tokens = _norm_tokens(name)
     on_name = lambda t: any(t == n or fuzz.ratio(t, n) >= 85 for n in name_tokens)
+    # a person word that is also a small town's name ('Shah') still counts as part of the sign: 'IMRAN SHAH' is a name,
+    # not a shop called 'Imran' (Overture lists many such one-word shop names)
     words = [t for t in phrase_tokens if len(t) >= 3 and not t.isdigit() and t not in GENERIC and t not in SIGN_NOISE
-             and t not in city_words]
+             and (t not in city_words or t in PERSON_WORDS)]
     if words and sum(on_name(t) for t in words) / len(words) <= 0.5:
         return False
     on_sign = lambda t: any(t == p or fuzz.ratio(t, p) >= 85 for p in phrase_tokens)
     person = [t for t in name_tokens if t in PERSON_WORDS]
     others = [t for t in name_tokens if t not in PERSON_WORDS and t not in GENERIC and len(t) >= 3]
     return not (person and len(others) <= 1 and not all(on_sign(t) for t in person))
+
+
+_REGION_WORDS = {"sindh", "sind", "punjab", "balochistan", "baluchistan", "kashmir", "gilgit", "baltistan", "islamabad",
+                 "khyber", "pakhtunkhwa", "kpk"}
+
+
+def _names_other_city(name, phrase_tokens, city_words):
+    """True when the place's name contains a city or province the sign does not show."""
+    places = [t for t in _norm_tokens(name) if (t in city_words or t in _REGION_WORDS) and len(t) >= 4]
+    return bool(places) and not any(t in phrase_tokens for t in places)
+
+
+def _cities_in(tokens):
+    from ..common.regions import city_location
+    out = []
+    for t in dict.fromkeys(tokens):
+        if len(t) >= 4 and t not in _REGION_WORDS and t not in PERSON_WORDS:
+            loc = city_location(t)
+            if loc:
+                out.append((t.title(), *loc))
+    return out
 
 
 def _score(phrase_core, cores):
@@ -304,6 +343,9 @@ def search(detections, context_cities=(), area=None, online=False, data_dir=None
         core = " ".join(t for t in toks if t not in city_words)
         rarest = min((len(idx.by_token.get(t, ())) for t in dist if idx.by_token.get(t)), default=0) if idx else 0
         found = list(acro)
+        if idx and len(toks) == 1 and rarest >= COMMON_WORD_PLACES and toks[0] not in idx.place_words:
+            dist = []                     # one common word ('EDUCATION', 'ACADEMY') never names a single place; a
+                                          # town's own name ('SIHALA') still does
         if idx and dist:
             cand = set()
             for t in dist:
@@ -321,11 +363,14 @@ def search(detections, context_cities=(), area=None, online=False, data_dir=None
                     continue
                 if rarest >= COMMON_WORD_PLACES and not contexts and core not in idx.core[i]:
                     continue              # 'TUITION' or 'Cambridge' alone: only the whole name, or a city on the sign, identifies it
+                if rarest >= COMMON_WORD_PLACES and _names_other_city(idx.rows[i]["name"], toks, city_words):
+                    continue              # 'SCHOOL SYSTEM' is not 'Sialkot School System' (the city is dropped from the
+                                          # name before comparing, so the rest matched exactly; Overture has many such names)
                 s = _score(core, idx.core[i])
                 if s >= MIN_SCORE:
                     r = idx.rows[i]
                     found.append({**{k: r[k] for k in ("name", "key", "value", "lat", "lon")}, "score": s,
-                                  "source": "OpenStreetMap (offline)"})
+                                  "source": r.get("source", "OpenStreetMap (offline)")})
         if online:
             try:
                 for r in _photon(phrase, contexts[0][0] if contexts else None):
@@ -355,13 +400,15 @@ def search(detections, context_cities=(), area=None, online=False, data_dir=None
             if not any(haversine_km(m["lat"], m["lon"], p["lat"], p["lon"]) < SAME_PLACE_KM for p in places):
                 places.append(m)
         found = places[:MAX_MATCHES_PER_PHRASE]
+        # a city named on the same sign ('KARACHI EXPO CENTER') is context for that sign, like a city read elsewhere
+        ctx_here = contexts + _cities_in(toks)
         for m in found:
-            m["_near"] = [c for c in contexts if haversine_km(m["lat"], m["lon"], c[1], c[2]) <= CONTEXT_RADIUS_KM]
+            m["_near"] = [c for c in ctx_here if haversine_km(m["lat"], m["lon"], c[1], c[2]) <= CONTEXT_RADIUS_KM]
         # ambiguity: if the sign names a city, only same-name places in that city compete
         n = max(1, sum(bool(m["_near"]) for m in found)) if any(m["_near"] for m in found) else len(found)
         for m in found:
             near = m.pop("_near")
-            ctx = 1.0 if near or not contexts else OUTSIDE_CONTEXT_FACTOR
+            ctx = 1.0 if near or not ctx_here else OUTSIDE_CONTEXT_FACTOR
             conf = det_conf * m["score"] * _kind_weight(m["key"], m["value"]) * ctx / (n ** 0.5)
             key = (m["name"].lower(), round(m["lat"], 3), round(m["lon"], 3))
             if key not in matches or conf > matches[key]["confidence"]:

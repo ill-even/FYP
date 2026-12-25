@@ -32,6 +32,9 @@ Copy-Item -Recurse _build\dist\PAKGEO $app
 
 New-Item -ItemType Directory -Force "$app\data\regional_style" | Out-Null
 Copy-Item data\pakistan_sentinel2.faiss, data\pakistan_sentinel2_meta.parquet, data\pk_osm_pois.parquet, data\pak_adm1.geojson "$app\data\"
+if (Test-Path data\pk_overture_places.parquet) {     # optional: built by tools/build_overture_places.py
+    Copy-Item data\pk_overture_places.parquet "$app\data\"
+} else { Write-Host "  (no data\pk_overture_places.parquet -- sign lookup uses OpenStreetMap only)" -ForegroundColor Yellow }
 Copy-Item data\regional_style\regional_style_model.pt, data\regional_style\regional_style_config.json, data\regional_style\CREDITS.csv "$app\data\regional_style\"
 if (Test-Path data\street_index\street_embeddings.npy) {      # optional: built by notebooks/03_street_retrieval_index.ipynb
     New-Item -ItemType Directory -Force "$app\data\street_index" | Out-Null
