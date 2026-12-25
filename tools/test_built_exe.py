@@ -21,7 +21,9 @@ FILES = [("genuine Mapillary", r"data\eval\mapillary\images\mly_823560861957241.
          ("AI image (Flux)", r"data\eval\forensics\ai_unseen\flux_train_0002_0_2.png"),
          ("hidden data, LSB 40%", r"data\eval\forensics\cases\stego_40\000.png"),
          ("forged thumbnail", r"data\eval\forensics\cases\meta\thumbnail\000.jpg"),
-         ("own test photo", r"Test Photos\Balochistan\image 2.png")]
+         ("own test photo", r"Test Photos\Balochistan\image 2.png"),
+         ("UIT sign photo", r"Test Photos\Sindh\Capture.PNG"),
+         ("user's AI image", r"data\eval\user_cases\soomro_ai.png")]
 
 
 def summary(case):

@@ -194,7 +194,65 @@ def build_phrases(detections):
             dets = sorted(line["dets"], key=lambda d: d["bbox"][0])
             phrase = " ".join(d["text"].strip() for d in dets)
             out.setdefault(phrase, min(d["confidence"] for d in dets))
-    return [(p, c) for p, c in out.items() if p]
+    # a sign set on two lines ("USMAN INSTITUTE OF" over "TECHNOLOGY"): a detection directly below another, overlapping it
+    # horizontally and close underneath, is also read as one phrase with it
+    for a in detections:
+        for b in detections:
+            if a is b:
+                continue
+            ha, hb = a["bbox"][3] - a["bbox"][1], b["bbox"][3] - b["bbox"][1]
+            gap = b["bbox"][1] - a["bbox"][3]
+            overlap = min(a["bbox"][2], b["bbox"][2]) - max(a["bbox"][0], b["bbox"][0])
+            narrow = min(a["bbox"][2] - a["bbox"][0], b["bbox"][2] - b["bbox"][0])
+            if -0.3 * ha <= gap <= 1.2 * max(ha, hb) and narrow > 0 and overlap >= 0.3 * narrow \
+                    and 0.4 <= hb / max(1.0, ha) <= 2.5:
+                out.setdefault(f"{a['text'].strip()} {b['text'].strip()}", min(a["confidence"], b["confidence"]))
+            # side by side on rows that overlap but are not level ("USMANINSTITUTEOF" then "TECHNOLOGY", lower and right)
+            xgap = b["bbox"][0] - a["bbox"][2]
+            vover = min(a["bbox"][3], b["bbox"][3]) - max(a["bbox"][1], b["bbox"][1])
+            if -0.5 * max(ha, hb) <= xgap <= 1.5 * max(ha, hb) and vover >= 0.4 * min(ha, hb) \
+                    and a["bbox"][0] < b["bbox"][0]:
+                out.setdefault(f"{a['text'].strip()} {b['text'].strip()}", min(a["confidence"], b["confidence"]))
+    return [(p, c) for p, c in out.items() if p and not AFFILIATION.match(p)]
+
+
+# 'Affiliated with NED University ...' on the UIT sign names another institution, not the place in the photo
+AFFILIATION = re.compile(r"^\s*(affiliated\s+(with|to)|a\s+project\s+of|powered\s+by|sponsored\s+by|in\s+collaboration\s+with|"
+                         r"recogni[sz]ed\s+by|approved\s+by|managed\s+by|member\s+of|an?\s+initiative\s+of)\b", re.I)
+
+
+def _segment(word, vocab, max_parts=6):
+    """'USMANINSTITUTEOF' (OCR dropped the spaces) -> 'USMAN INSTITUTE OF', using the place-name vocabulary; None when
+    the word cannot be split into known words."""
+    w = word.lower()
+    n = len(w)
+    best = [None] * (n + 1)
+    best[0] = []
+    for i in range(1, n + 1):
+        for j in range(max(0, i - 20), i):
+            if best[j] is not None and w[j:i] in vocab and (len(w[j:i]) >= 3 or w[j:i] in ("of", "&")):
+                cand = best[j] + [word[j:i]]
+                if best[i] is None or len(cand) < len(best[i]):
+                    best[i] = cand
+    parts = best[n]
+    return " ".join(parts) if parts and 2 <= len(parts) <= max_parts else None
+
+
+def _split_runs(detections, idx):
+    """Detections whose text is one long run of letters get their spaces back (see _segment)."""
+    if not idx:
+        return detections
+    if getattr(idx, "vocab", None) is None:
+        idx.vocab = set(idx.by_token) | GENERIC | idx.city_words | {"of", "and", "the"}
+    out = []
+    for d in detections:
+        t = d["text"].strip()
+        if len(t) >= 10 and t.isalpha() and " " not in t:
+            seg = _segment(t, idx.vocab)
+            if seg:
+                d = {**d, "text": seg}
+        out.append(d)
+    return out
 
 
 def _distinctive(tokens, city_words):
@@ -329,6 +387,7 @@ def search(detections, context_cities=(), area=None, online=False, data_dir=None
     if area and area.get("lat") is not None:
         contexts.append((area["city"], area["lat"], area["lon"]))
     matches = {}
+    detections = _split_runs(detections, idx)
     for phrase, det_conf in build_phrases(detections):
         toks = _norm_tokens(phrase)
         dist = _distinctive(toks, city_words)
