@@ -38,6 +38,12 @@ OUT = os.path.join(ROOT, "forensics_engine", "ccmad", "aigen_probe_v3.pkl")
 RESULTS = os.path.join(ROOT, "data", "eval", "aigen_probe_v3_results.json")
 SEED = 13
 FOLDS = 5
+# Chosen on the held-out Pakistani scenes (not on the test sets): with both kinds at full weight, real photos were flagged
+# 4-17x more often (Mapillary 0 -> 17%); "partial" inpaintings send the whole photo through the VAE, look almost real and
+# taught the probe that "almost real" means AI. Full redraws only, at half weight, keep v2's false-alarm rate on the
+# team's test photos (3.9%) and its threshold (0.50, the 98th percentile of the held-out real Pakistani photos).
+KINDS = ("pk-full",)
+PK_WEIGHT = 0.5
 TEST_PHOTO_DIRS = ("Test Photos", "Test Photos (poor results, not for demo)")
 AICOMP = os.path.join(ROOT, "Test Photos", "AI + Compression")
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".jfif")
@@ -93,6 +99,11 @@ def _lr():
     return LogisticRegression(C=1.0, max_iter=5000, class_weight="balanced")
 
 
+def _fit(X_old, y_old, rows, feat):
+    w = np.r_[np.ones(len(y_old)), [PK_WEIGHT if r["group"].startswith("pk-") else 1.0 for r in rows]]
+    return _lr().fit(np.vstack([X_old, feat(rows)]), np.r_[y_old, [r["y"] for r in rows]], sample_weight=w)
+
+
 def train():
     from sklearn.metrics import roc_auc_score
     old = np.load(v1.FEATS)
@@ -100,7 +111,8 @@ def train():
     r2 = [json.loads(l) for l in open(v2.FEATS, encoding="utf-8")]
     r3 = [json.loads(l) for l in open(FEATS, encoding="utf-8")]
     tr2 = [r for r in r2 if not r["group"].startswith("TEST:")]
-    pk_ai = [r for r in r3 if r["group"].startswith("pk-")]
+    pk_all = [r for r in r3 if r["group"].startswith("pk-")]
+    pk_ai = [r for r in pk_all if r["group"] in KINDS]
     tests = [r for r in r2 + r3 if r["group"].startswith("TEST:")]
     srcs = [_norm(s) for s in json.load(open(os.path.join(PK, "sources.json")))]
     fold_of = {_norm(os.path.join(ROOT, s)): i % FOLDS for i, s in enumerate(srcs)}
@@ -120,8 +132,8 @@ def train():
     for f in range(FOLDS):
         tr = [r for r in tr2 if r.get("fold") != f] + [r for r in pk_ai if r["fold"] != f]
         te_real = [r for r in tr2 if r.get("fold") == f]
-        te_ai = [r for r in pk_ai if r["fold"] == f]
-        clf = _lr().fit(np.vstack([X_old, feat(tr)]), np.r_[y_old, [r["y"] for r in tr]])
+        te_ai = [r for r in pk_all if r["fold"] == f]          # both kinds are scored, even the one not trained on
+        clf = _fit(X_old, y_old, tr, feat)
         for name, model in (("v2", v2_clf), ("v3", clf)):
             pr = model.predict_proba(feat(te_real))[:, 1]
             pa = model.predict_proba(feat(te_ai))[:, 1]
@@ -136,7 +148,7 @@ def train():
 
     # 2. final model on everything, then the unseen tests
     allrows = tr2 + pk_ai
-    final = _lr().fit(np.vstack([X_old, feat(allrows)]), np.r_[y_old, [r["y"] for r in allrows]])
+    final = _fit(X_old, y_old, allrows, feat)
     p2, p3 = v2_clf.predict_proba(feat(tests))[:, 1], final.predict_proba(feat(tests))[:, 1]
     for grp in sorted({r["group"] for r in tests}):
         idx = [i for i, r in enumerate(tests) if r["group"] == grp]
@@ -152,7 +164,7 @@ def train():
                             for i, r in enumerate(tests) if r["group"] in ("TEST:user", "TEST:ai-compression-folder")}
     with open(OUT, "wb") as fh:
         pickle.dump({"clf": final, "inputs": "CLIP ViT-L/14 pooler_output (L2-normalised) + logit of CC-MAD's probability",
-                     "results": results}, fh)
+                     "results": results, "training": {"kinds": KINDS, "pk_weight": PK_WEIGHT}}, fh)
     json.dump(results, open(RESULTS, "w"), indent=1)
     print(json.dumps(results, indent=1))
 

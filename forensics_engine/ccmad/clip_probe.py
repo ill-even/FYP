@@ -16,7 +16,11 @@ _DIR = os.path.dirname(os.path.abspath(__file__))
 # v2 (tools/train_aigen_probe_v2.py) adds 2024-25 generators, AI edits of real photos and high-quality real photos;
 # on generators it never saw (2025-26) it caught more (Nano Banana Pro 74 -> 93%, text edits 37 -> 63%) with fewer false
 # alarms on genuine photos (data/eval/aigen_probe_v2_results.json). v1 stays as the fallback.
-_PATH = next((p for p in (os.path.join(_DIR, "aigen_probe_v2.pkl"), os.path.join(_DIR, "aigen_probe.pkl"))
+# v3 (tools/train_aigen_probe_v3.py) adds 300 Stable Diffusion redraws of Pakistani scenes: v2 had seen real Pakistani
+# photos but no AI ones and let AI Pakistani street scenes through (held-out AI Pakistani scenes caught 0.3% -> 33%); same
+# false-alarm rate on the team's test photos (3.9%), Mapillary 0 -> 1.7%, Commons 6.7 -> 10%
+# (data/eval/aigen_probe_v3_results.json). v2 and v1 stay as fallbacks.
+_PATH = next((p for p in (os.path.join(_DIR, n) for n in ("aigen_probe_v3.pkl", "aigen_probe_v2.pkl", "aigen_probe.pkl"))
               if os.path.isfile(p)), os.path.join(_DIR, "aigen_probe.pkl"))
 _STATE = {}
 
