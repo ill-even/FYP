@@ -19,7 +19,7 @@ from desktop import cases, config
 if config.APP_ROOT not in sys.path:
     sys.path.insert(0, config.APP_ROOT)
 
-IMAGE_TYPES = ("Image files (*.jpg;*.jpeg;*.png;*.webp;*.tif;*.tiff;*.bmp)",)
+IMAGE_TYPES = ("Image files (*.jpg;*.jpeg;*.jfif;*.png;*.webp;*.tif;*.tiff;*.bmp)",)
 
 
 class Api:
