@@ -66,7 +66,7 @@ if (Test-Path $src) { Remove-Item -Recurse -Force $src }
 New-Item -ItemType Directory -Force $src | Out-Null
 Copy-Item backend.py, launcher.py, check_env.py, requirements.txt, README.md, run_app.bat, setup_env.bat, setup_env.ps1, build_exe.ps1 $src
 foreach ($d in "desktop", "forensics_engine", "pakgeo", "tools", "packaging", "docs") {
-    robocopy $d "$src\$d" /E /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
+    robocopy $d "$src\$d" /E /XD __pycache__ bfree commfor /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "copying $d failed (robocopy $LASTEXITCODE)" }
 }
 New-Item -ItemType Directory -Force "$src\data" | Out-Null

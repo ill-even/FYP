@@ -18,6 +18,11 @@ for pkg in ("forensics_engine", "pakgeo", "desktop", "webview", "clr_loader", "p
     binaries += b
     hiddenimports += h
 
+# research detectors tested for the report but not used by the app (B-Free weights: non-commercial licence, 346 MB;
+# Community Forensics: 87 MB) stay out of the exe
+_SKIP = (os.path.join("ccmad", "bfree"), os.path.join("ccmad", "commfor"))
+datas = [d for d in datas if not any(k in d[0] for k in _SKIP)]
+
 # PaddleX checks its dependencies (including the OCR extras) through importlib.metadata at runtime,
 # so every installed package it lists needs its dist-info in the bundle, or pipeline creation fails
 import importlib.metadata as _md
