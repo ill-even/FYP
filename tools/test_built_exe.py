@@ -23,7 +23,8 @@ FILES = [("genuine Mapillary", r"data\eval\mapillary\images\mly_823560861957241.
          ("forged thumbnail", r"data\eval\forensics\cases\meta\thumbnail\000.jpg"),
          ("own test photo", r"Test Photos\Balochistan\image 2.png"),
          ("UIT sign photo", r"Test Photos\Sindh\Capture.PNG"),
-         ("user's AI image", r"data\eval\user_cases\soomro_ai.png")]
+         ("user's AI image", r"data\eval\user_cases\soomro_ai.png"),
+         ("JFIF photo", r"Test Photos\Islamabad\images (1).jfif")]
 
 
 def summary(case):
