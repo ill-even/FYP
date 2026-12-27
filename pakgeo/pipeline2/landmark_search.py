@@ -377,6 +377,149 @@ def _photon(phrase, context_city):
     return out
 
 
+
+# ---------------------------------------------------------------- store chains seen together
+# One chain sign ('Carrefour', 'Khaadi') never says where a photo is: the chain has many branches, so the lookup above
+# rejects it. Two or three chains on the same photo do: few places have a branch of each within a few hundred metres
+# (a mall, a market street). Branches come from the same offline tables (OSM + Overture). The place is then named after
+# the mall or market the branches are in, when the tables know it.
+CHAIN_MIN_BRANCHES = 3        # a name with this many entries is treated as a chain
+CHAIN_RADIUS_KM = 0.35        # branches of different chains this close count as one place
+CHAIN_FUZZ = 85               # OCR misreads of a chain name ('wghaadi' for the Khaadi logo)
+CHAIN_SCORE = {2: 0.6, 3: 0.8}    # 2 chains, 3 or more chains, before ambiguity
+CHAIN_MAX_PLACES = 6
+CHAIN_MAX_TIES = 6           # more places than this with the same chains: no answer
+_CHAIN_TAIL = {"pakistan", "market", "store", "stores", "outlet", "official", "pvt", "ltd", "branch", "express",
+               "super", "hyper", "supermarket", "hypermarket", "mart", "flagship", "the"}
+_VENUE_WORDS = ("mall", "centre", "center", "plaza", "market", "bazaar", "arcade", "galleria", "emporium")
+
+
+def _chain_key(name, city_words):
+    head = re.split(r"\s[-|–]\s|,|\(", name, 1)[0]
+    toks = [t for t in _norm_tokens(head) if t not in city_words]
+    while toks and toks[-1] in _CHAIN_TAIL:
+        toks.pop()
+    while toks and toks[0] in ("maf", "the"):
+        toks.pop(0)
+    if not toks or all(t in GENERIC or t in SIGN_NOISE or t in PERSON_WORDS for t in toks):
+        return None
+    key = " ".join(toks)
+    return key if len(key.replace(" ", "")) >= 4 else None
+
+
+def _chains(idx):
+    if getattr(idx, "chains", None) is None:
+        by = defaultdict(list)
+        for i, r in enumerate(idx.rows):
+            if r["key"] in ("place", "highway", "railway", "waterway", "natural", "landuse", "boundary"):
+                continue
+            k = _chain_key(r["name"], idx.city_words) if isinstance(r["name"], str) else None
+            if k:
+                by[k].append(i)
+        chains = {k: list(v) for k, v in by.items() if len(v) >= CHAIN_MIN_BRANCHES}
+        for k, rows in by.items():                # 'Sapphire DMC' (Dolmen Mall Clifton) is a Sapphire branch
+            toks = k.split()
+            if len(toks) == 2 and toks[0] in chains and k not in chains:
+                chains[toks[0]].extend(rows)
+        idx.chains = chains
+    return idx.chains
+
+
+def _match_chain(text, chains, city_words):
+    from rapidfuzz import fuzz, process
+    toks = [t for t in _norm_tokens(text) if t not in city_words]
+    while toks and toks[-1] in _CHAIN_TAIL:
+        toks.pop()
+    t = " ".join(toks)
+    if len(t.replace(" ", "")) < 4:
+        return None
+    if t in chains:
+        return t
+    tries = [t] + ([t[1:], t[2:]] if " " not in t and len(t) >= 7 else [])   # a logo letter read as junk
+    for q in tries:
+        hit = process.extractOne(q, chains.keys(), scorer=fuzz.ratio, score_cutoff=CHAIN_FUZZ)
+        if hit and abs(len(hit[0]) - len(q)) <= 2:
+            return hit[0]
+    return None
+
+
+def _venue_name(lat, lon, idx):
+    """The mall or market around a point: an OSM/Overture mall entry, or the venue most shops name ('Khaadi - Dolmen
+    Mall Clifton')."""
+    best, counts = None, defaultdict(int)
+    for r in idx.rows:
+        if abs(r["lat"] - lat) > 0.005 or abs(r["lon"] - lon) > 0.005 or not isinstance(r["name"], str):
+            continue
+        d = haversine_km(lat, lon, r["lat"], r["lon"])
+        if d > CHAIN_RADIUS_KM:
+            continue
+        if r.get("value") == "mall" and (best is None or d < best[0]):
+            best = (d, r["name"])
+        parts = re.split(r"\s[-|–]\s|,", r["name"])
+        for part in parts[1:]:
+            part = part.strip()
+            if any(w in part.lower() for w in _VENUE_WORDS):
+                counts[part] += 1
+    if counts:
+        top, n = max(counts.items(), key=lambda kv: kv[1])
+        if n >= 2:
+            return top
+    return best[1] if best else None
+
+
+def chain_colocation(detections, idx, area=None):
+    """Places where branches of two or more of the chains on the signs stand together."""
+    if not idx:
+        return []
+    chains = _chains(idx)
+    seen = {}
+    for phrase, conf in build_phrases(detections):
+        k = _match_chain(phrase, chains, idx.city_words)
+        if k and conf > seen.get(k, 0):
+            seen[k] = conf
+    if len(seen) < 2:
+        return []
+    pts = {k: [(idx.rows[i]["lat"], idx.rows[i]["lon"]) for i in chains[k]] for k in seen}
+    clusters = []
+    for k0 in sorted(pts, key=lambda k: len(pts[k])):          # start from the rarest chain's branches
+        for p in pts[k0]:
+            members = {k0: p}
+            for k, ps in pts.items():
+                if k == k0:
+                    continue
+                near = min(ps, key=lambda q: haversine_km(p[0], p[1], q[0], q[1]))
+                if haversine_km(p[0], p[1], near[0], near[1]) <= CHAIN_RADIUS_KM:
+                    members[k] = near
+            if len(members) >= 2:
+                lat = sum(q[0] for q in members.values()) / len(members)
+                lon = sum(q[1] for q in members.values()) / len(members)
+                clusters.append((len(members), lat, lon, tuple(sorted(members))))
+    if not clusters:
+        return []
+    top = max(c[0] for c in clusters)
+    places = []
+    for c in sorted(clusters, key=lambda c: -c[0]):
+        if c[0] < top:
+            break
+        if not any(haversine_km(c[1], c[2], q[1], q[2]) < 1.0 for q in places):
+            places.append(c)
+    if area:
+        from ..common.regions import in_area
+        places = [c for c in places if in_area(c[1], c[2], area)]
+    if len(places) > CHAIN_MAX_TIES:
+        return []                                 # 'BANK' + 'PETROL PUMP' stand together everywhere: says nothing
+    det_conf = sum(seen[k] for k in places[0][3]) / len(places[0][3]) if places else 0
+    out = []
+    for n_brands, lat, lon, brands in places[:CHAIN_MAX_PLACES]:
+        venue = _venue_name(lat, lon, idx)
+        label = " + ".join(b.title() for b in brands)
+        conf = det_conf * CHAIN_SCORE[min(n_brands, 3)] / (len(places) ** 0.5)
+        out.append({"name": venue or f"{label} branches", "key": "shop", "value": "mall", "lat": lat, "lon": lon,
+                    "score": 1.0, "source": "store chains seen together (OSM + Overture, offline)",
+                    "radius_km": 0.3, "confidence": min(1.0, conf), "phrase": label, "in_context": False})
+    return out
+
+
 def search(detections, context_cities=(), area=None, online=False, data_dir=None):
     """detections: OCR output [{text, confidence, bbox}]. context_cities: [(name, lat, lon)] read elsewhere
     in the image. area: normalised search area (pakgeo.common.regions). Returns matches, best first:
@@ -473,4 +616,8 @@ def search(detections, context_cities=(), area=None, online=False, data_dir=None
             if key not in matches or conf > matches[key]["confidence"]:
                 matches[key] = {**m, "radius_km": _radius(m["key"], m["value"]), "confidence": min(1.0, conf),
                                 "phrase": phrase, "in_context": bool(near)}
+    for m in chain_colocation(detections, idx, area):
+        key = (m["name"].lower(), round(m["lat"], 3), round(m["lon"], 3))
+        if key not in matches or m["confidence"] > matches[key]["confidence"]:
+            matches[key] = m
     return sorted(matches.values(), key=lambda m: -m["confidence"])
