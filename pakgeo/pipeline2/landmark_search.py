@@ -520,6 +520,31 @@ def chain_colocation(detections, idx, area=None):
     return out
 
 
+PROMINENCE_KM = 0.3
+
+
+def _prominence_shares(found, idx):
+    """Several places share the sign's name and nothing on the photo says which: weight each by how many map rows
+    within PROMINENCE_KM carry that name too (shops listed as '... - Millennium Mall', the cinema inside it). A big,
+    well-known venue has many; a namesake elsewhere has one. Equal counts give the old even split (1/n each).
+    User's night photo of Millennium Mall, Karachi: OSM + Overture hold 'Millennium Mall' in Karachi (11 rows nearby),
+    Murree and Quetta (1 each)."""
+    import numpy as np
+    from rapidfuzz import fuzz
+    if not hasattr(idx, "_lat_arr"):
+        idx._lat_arr = np.array([r["lat"] for r in idx.rows], dtype=np.float64)
+        idx._lon_arr = np.array([r["lon"] for r in idx.rows], dtype=np.float64)
+    counts = []
+    for m in found:
+        dlat = (idx._lat_arr - m["lat"]) * 111.0
+        dlon = (idx._lon_arr - m["lon"]) * 111.0 * np.cos(np.radians(m["lat"]))
+        near = np.nonzero(dlat * dlat + dlon * dlon <= PROMINENCE_KM ** 2)[0]
+        key = m["name"].lower()
+        counts.append(sum(1 for i in near if fuzz.partial_ratio(key, str(idx.rows[i]["name"]).lower()) >= 85) or 1)
+    tot = float(sum(counts))
+    return [c / tot for c in counts]
+
+
 def search(detections, context_cities=(), area=None, online=False, data_dir=None):
     """detections: OCR output [{text, confidence, bbox}]. context_cities: [(name, lat, lon)] read elsewhere
     in the image. area: normalised search area (pakgeo.common.regions). Returns matches, best first:
@@ -608,10 +633,12 @@ def search(detections, context_cities=(), area=None, online=False, data_dir=None
             m["_near"] = [c for c in ctx_here if haversine_km(m["lat"], m["lon"], c[1], c[2]) <= CONTEXT_RADIUS_KM]
         # ambiguity: if the sign names a city, only same-name places in that city compete
         n = max(1, sum(bool(m["_near"]) for m in found)) if any(m["_near"] for m in found) else len(found)
-        for m in found:
+        share = _prominence_shares(found, idx) if (idx and n > 1 and not any(m["_near"] for m in found)) else None
+        for j, m in enumerate(found):
             near = m.pop("_near")
             ctx = 1.0 if near or not ctx_here else OUTSIDE_CONTEXT_FACTOR
-            conf = det_conf * m["score"] * _kind_weight(m["key"], m["value"]) * ctx / (n ** 0.5)
+            split = share[j] ** 0.5 if share else 1 / (n ** 0.5)
+            conf = det_conf * m["score"] * _kind_weight(m["key"], m["value"]) * ctx * split
             key = (m["name"].lower(), round(m["lat"], 3), round(m["lon"], 3))
             if key not in matches or conf > matches[key]["confidence"]:
                 matches[key] = {**m, "radius_km": _radius(m["key"], m["value"]), "confidence": min(1.0, conf),

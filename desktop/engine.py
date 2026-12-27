@@ -587,6 +587,23 @@ def _package(geo):
     } for c in geo.ranked_candidates]
 
 
+def ocr_gate_mask(forensics, hw):
+    """Region whose text is kept out of the main location answer: the edits EDIT-LOC localised. The ELA mask alone no
+    longer hides text. On everyday edits (tools/eval_tamper_realistic.py, 30 photos x pasted patch / erased object /
+    unedited) ELA's mask lay on the edit 0% of the time while flagging 10% of unedited photos, and on the user's
+    Bhayani Heights photo it covered the genuine red sign (the watermark, the real edit, was unmarked); EDIT-LOC boxed
+    100% of erased objects with 3.3% false alarms. The ungated answer is still shown beside it, as before."""
+    if not forensics:
+        return None
+    lv = forensics["forensic_report"].get("localisation_verdict") or {}
+    if not lv.get("edit_found") or not lv.get("regions"):
+        return None
+    m = np.zeros(hw, dtype=np.uint8)
+    for x0, y0, x1, y1 in lv["regions"]:
+        m[int(y0):int(y1), int(x0):int(x1)] = 1
+    return m
+
+
 def run_case(image_path, settings, progress=lambda **kw: None, area=None):
     """progress(stage=, label=, fraction=, state=) is called as each stage starts/ends.
     area: optional {"province", "city", "radius_km"} to narrow the search (pakgeo.common.regions)."""
@@ -666,7 +683,7 @@ def run_case(image_path, settings, progress=lambda **kw: None, area=None):
     def p2():
         nonlocal ocr_ungated, ocr_excluded
         gated, ocr_ungated, ocr_excluded = backend.run_pipeline2_dual(
-            image_bgr, handoff["tamper_mask"] if handoff else None,
+            image_bgr, ocr_gate_mask(forensics, image_bgr.shape[:2]),
             online_lookup=bool(settings.get("online_intel")), area=area)
         return gated
 

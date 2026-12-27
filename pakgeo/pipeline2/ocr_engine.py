@@ -145,10 +145,18 @@ def run_multiscript_ocr(image_bgr, tamper_mask=None, langs=("en", "ur"), upscale
         # a 2x pass recovers it -- boxes are mapped back to original coordinates
         import cv2
         big = cv2.resize(safe_image, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_CUBIC)
-        for lang in langs[:1]:                    # Latin only: the 2x Urdu pass doubled the time for little gain
-            dets = _run_one_pass(big, lang, accurate=True)
-            for d in dets:
-                d["bbox"] = tuple(v / 2.0 for v in d["bbox"])
-                d["upscaled"] = True
-            passes.append(dets)
+        # second view: local contrast boost (CLAHE on lightness). Night and neon shop signs glow or sit in shadow;
+        # on the user's Millennium Mall night photo only this view read "MILLENNIUM MALL" (0.96), every other
+        # variant (native, 2x, 3x, 1600 px) read fragments ("I L", "DPAD").
+        lab = cv2.cvtColor(big, cv2.COLOR_BGR2LAB)
+        l_, a_, b_ = cv2.split(lab)
+        boosted = cv2.cvtColor(cv2.merge((cv2.createCLAHE(clipLimit=3.0, tileGridSize=(8, 8)).apply(l_), a_, b_)),
+                               cv2.COLOR_LAB2BGR)
+        for view in (big, boosted):
+            for lang in langs[:1]:                # Latin only: the 2x Urdu pass doubled the time for little gain
+                dets = _run_one_pass(view, lang, accurate=True)
+                for d in dets:
+                    d["bbox"] = tuple(v / 2.0 for v in d["bbox"])
+                    d["upscaled"] = True
+                passes.append(dets)
     return _merge_passes(passes)

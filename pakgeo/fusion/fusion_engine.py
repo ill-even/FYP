@@ -79,6 +79,16 @@ RENORMALIZE_MISSING = False     # see design note 2 above
 CALIBRATED_SOURCES = {"VISUAL_PLACE_MATCH"}
 CALIBRATED_MIN_CONF = 0.80
 CALIBRATED_FLOOR = 0.60
+# Design note 7: a GeoCLIP region (a ~15-30 km cluster of probability) that contains an exact place read from a sign
+# or the GPS tag is the same answer at a coarser resolution, as pipeline3_orchestrator._corroborate already treats it
+# for recognised landmarks. Fusion's 1 km clusters made the two compete instead, so a vague "somewhere in Sindh" guess
+# could outrank the named mall inside it. With this on, such a GeoCLIP cluster joins the exact place's cluster (its
+# visual contribution counts there; the exact place stays the anchor). Measured on the 417 cached evaluation photos
+# by tools/fusion_exact_support.py (data/eval/fusion_exact_support.json).
+SUPPORT_EXACT = False   # tested 2026-12-28, NOT adopted: neutral on the 417 photos (1 better, 1 worse) but on the
+                        # Dolmen Mall photo it lifted a random Sapphire branch (one of dozens) to #1 and pushed Dolmen out
+EXACT_RADIUS_KM = 1.0
+COARSE_SOURCES = {"VISUAL_GEOCLIP"}
 
 RegionLookupFn = Callable[[float, float], Optional[str]]
 
@@ -116,12 +126,15 @@ class GeolocationResult:
 
 
 class _Cluster:
-    __slots__ = ("members",)
+    __slots__ = ("members", "fixed")
 
     def __init__(self, seed: LocationCandidate, pipeline: str):
         self.members: List[tuple] = [(seed, pipeline)]   # list of (candidate, pipeline_name)
+        self.fixed = None                                # anchor kept when coarse support joins (design note 7)
 
     def anchor(self) -> LocationCandidate:
+        if self.fixed is not None:
+            return self.fixed
         return max(self.members, key=lambda m: m[0].confidence)[0]
 
     def near(self, cand: LocationCandidate) -> bool:
@@ -142,6 +155,35 @@ def _cluster_candidates(tagged: List[tuple]) -> List[_Cluster]:
         if not placed:
             clusters.append(_Cluster(cand, pipeline))
     return clusters
+
+
+def _support_exact(clusters: List[_Cluster]) -> List[_Cluster]:
+    """Design note 7: fold a GeoCLIP-only cluster into the most confident exact sign/GPS cluster inside its radius."""
+    exact = [cl for cl in clusters
+             if any(p in ("ocr", "metadata") and c.radius_km <= EXACT_RADIUS_KM for c, p in cl.members)]
+    if not exact:
+        return clusters
+    out = []
+    for cl in clusters:
+        coarse = all(p == "visual" and c.source in COARSE_SOURCES for c, p in cl.members)
+        if not coarse:
+            out.append(cl)
+            continue
+        g = cl.anchor()
+        inside = []
+        for ex in exact:
+            a = max((c for c, p in ex.members if p in ("ocr", "metadata") and c.radius_km <= EXACT_RADIUS_KM),
+                    key=lambda c: c.confidence)
+            if haversine_km(a.lat, a.lon, g.lat, g.lon) <= g.radius_km:
+                inside.append((a.confidence, ex, a))
+        if not inside:
+            out.append(cl)
+            continue
+        _, ex, a = max(inside, key=lambda t: t[0])
+        if ex.fixed is None:
+            ex.fixed = ex.anchor() if ex.anchor().radius_km <= EXACT_RADIUS_KM else a
+        ex.members.extend(cl.members)
+    return out
 
 
 def _region_prior_multiplier(lat: float, lon: float, region_priors: List[RegionPrior],
@@ -196,6 +238,8 @@ def run_fusion(
     tagged.sort(key=lambda t: t[0].confidence, reverse=True)
 
     clusters = _cluster_candidates(tagged)
+    if SUPPORT_EXACT:
+        clusters = _support_exact(clusters)
 
     scored: List[RankedCandidate] = []
     for cl in clusters:
