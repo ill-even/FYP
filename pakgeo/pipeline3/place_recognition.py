@@ -4,7 +4,9 @@ GeoCLIP's encoder was trained to tell regions apart, so its nearest street photo
 elsewhere. MegaLoc (Berton & Masone 2025, MIT) is trained for the opposite question, "is this the same place?", across
 viewpoint, time and lighting. Here it compares the photo with geotagged Mapillary street photos of the big cities and
 reports a pin only when the match is close enough that, on held-out photos from other drives, such matches were
-right within 250 m most of the time (thresholds from tools/pilot_megaloc.py, data/eval/pilot_megaloc_results.json).
+right within 250 m most of the time. Thresholds and confidences are from tools/dense_place_index.py eval
+(data/eval/dense_megaloc_results.json, 1,500 held-out Karachi photos, the query's own drive hidden): the confidence of a
+pin is the share of held-out matches in the same band that were right within 250 m.
 
 Index (optional; the step is a silent no-op without it), data/place_index/:
     megaloc_emb.npy      float16 [N, 8448], L2-normalised MegaLoc descriptors
@@ -16,11 +18,11 @@ import threading
 
 import numpy as np
 
-SIM_MIN = None           # set from the pilot: cosine similarity of the best match needed for a pin
+# (best similarity >=, support >=, confidence = held-out right within 250 m in that band, radius km); strongest first
+TIERS = [(0.353, 0, 0.96, 0.10), (0.277, 0, 0.83, 0.15), (0.217, 1, 0.52, 0.25), (0.19, 0, 0.32, 0.25)]
+SIM_MIN = min(t[0] for t in TIERS)
 AGREE_KM = 0.25          # neighbours this close to the best match support it
 TOP_K = 5
-CONF_BASE = None         # set from the pilot: share of held-out photos above SIM_MIN that were right within 250 m
-RADIUS_KM = 0.25
 
 _lock = threading.Lock()
 _state = {}
@@ -36,7 +38,7 @@ def index_dir(data_dir=None):
 
 
 def enabled():
-    return SIM_MIN is not None and CONF_BASE is not None and index_dir() is not None
+    return bool(TIERS) and index_dir() is not None
 
 
 def _model():
@@ -104,5 +106,8 @@ def match(image_bgr, area=None):
     b = meta.iloc[best]
     support = sum(1 for i in top[1:] if haversine_km(b["lat"], b["lon"], meta.iloc[int(i)]["lat"],
                                                      meta.iloc[int(i)]["lon"]) <= AGREE_KM)
-    return [{"lat": float(b["lat"]), "lon": float(b["lon"]), "radius_km": RADIUS_KM, "confidence": float(CONF_BASE),
+    tier = next((t for t in TIERS if best_sim >= t[0] and support >= t[1]), None)
+    if tier is None:
+        return [], best_sim
+    return [{"lat": float(b["lat"]), "lon": float(b["lon"]), "radius_km": tier[3], "confidence": tier[2],
              "sim": best_sim, "support": support, "city": b.get("city")}], best_sim

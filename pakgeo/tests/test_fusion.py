@@ -139,5 +139,18 @@ check("t9_delhi_is_none", approximate_province(*DELHI) is None)
 r10 = run_fusion([PipelineOutput("ocr", ran=True, candidates=[], regions_excluded=True)])
 check("t10_exclusion_flag_passthrough", r10.tampered_region_ocr_exclusion is True)
 
+# --- Test 11: calibrated exact-spot street match (design note 6) ------------
+ocr_word = PipelineOutput("ocr", ran=True, candidates=[LocationCandidate(24.86, 67.01, 1.0, "OCR_OSM_LANDMARK", "word")])
+strong = PipelineOutput("visual", ran=True, candidates=[LocationCandidate(24.8616, 67.0289, 0.96, "VISUAL_PLACE_MATCH", "m", radius_km=0.1)])
+weak = PipelineOutput("visual", ran=True, candidates=[LocationCandidate(24.8616, 67.0289, 0.52, "VISUAL_PLACE_MATCH", "m", radius_km=0.25)])
+r11 = run_fusion([ocr_word, strong])
+check("t11_strong_place_match_ranks_first", round(r11.ranked_candidates[0].coords[0], 4) == 24.8616, r11.ranked_candidates[0].coords)
+check("t11_floor_value", abs(r11.ranked_candidates[0].composite_score - 0.576) < 1e-3, r11.ranked_candidates[0].composite_score)
+r11b = run_fusion([ocr_word, weak])
+check("t11b_weak_place_match_unchanged", abs(r11b.ranked_candidates[1].composite_score - 0.30 * 0.52) < 1e-3,
+      [c.composite_score for c in r11b.ranked_candidates])
+geoclip = PipelineOutput("visual", ran=True, candidates=[LocationCandidate(24.8616, 67.0289, 0.96, "VISUAL_GEOCLIP", "g")])
+check("t11c_other_visual_sources_unchanged", run_fusion([geoclip]).ranked_candidates[0].composite_score <= 0.30)
+
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

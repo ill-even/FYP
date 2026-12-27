@@ -51,6 +51,8 @@ CITIES = {  # name: (lat_min, lat_max, lon_min, lon_max, province)
     "Gujranwala": (32.10, 32.22, 74.12, 74.25, "Punjab"),
     "Sialkot": (32.46, 32.54, 74.48, 74.57, "Punjab"),
 }
+PRIORITY = ["Karachi", "Lahore", "Faisalabad", "Gujranwala", "Sialkot", "Islamabad/Rawalpindi", "Multan",
+            "Peshawar", "Hyderabad", "Quetta"]   # download order
 
 
 def _token():
@@ -203,6 +205,8 @@ def download():
     recs = [json.loads(l) for l in open(SELECTED, encoding="utf-8")]
     have = set(os.listdir(IMG_DIR))
     recs = [r for r in recs if f"{r['id']}.jpg" not in have]
+    order = {c: k for k, c in enumerate(PRIORITY)}
+    recs.sort(key=lambda r: order.get(r["city"], len(PRIORITY)))     # stable: cities in PRIORITY order
     print(f"{len(recs)} photos to fetch ({len(have)} already here)", flush=True)
     t0, ok, fail = time.time(), 0, 0
     batch = 2000
@@ -211,12 +215,13 @@ def download():
         if free < MIN_FREE_GB:
             print(f"STOPPED: only {free:.1f} GB free on the disk (limit {MIN_FREE_GB} GB)", flush=True)
             return
-        with ThreadPoolExecutor(12) as ex:
+        with ThreadPoolExecutor(16) as ex:
             for res in ex.map(lambda r: _fetch(r, token), recs[b:b + batch]):
                 ok += res
                 fail += not res
+        last = recs[min(b + batch, len(recs)) - 1]["city"]
         print(f"  {b + batch if b + batch < len(recs) else len(recs)}/{len(recs)}  ok {ok}  failed {fail}  "
-              f"free {free:.1f} GB  ({time.time() - t0:.0f}s)", flush=True)
+              f"free {free:.1f} GB  now at {last}  ({time.time() - t0:.0f}s)", flush=True)
     print(f"DOWNLOAD DONE: {ok} ok, {fail} failed", flush=True)
 
 

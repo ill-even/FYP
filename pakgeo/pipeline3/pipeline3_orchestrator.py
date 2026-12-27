@@ -99,6 +99,27 @@ def _landmark_candidates(gc, area, notes):
     return out
 
 
+def _place_candidates(image_bgr, area, notes):
+    """Exact-spot street match (place_recognition.py, MegaLoc). Silent no-op until its index and thresholds exist."""
+    from . import place_recognition as pr
+    if not pr.enabled():
+        return []
+    try:
+        hits, best = pr.match(image_bgr, area=area)
+    except Exception as exc:
+        notes.append(f"Exact-spot street matching unavailable ({type(exc).__name__}: {exc}).")
+        return []
+    if not hits:
+        notes.append(f"Exact-spot street matching: no close match (best similarity {100 * (best or 0):.0f}%).")
+        return []
+    h = hits[0]
+    notes.append(f"Exact-spot street match in {h['city']} (similarity {100 * h['sim']:.0f}%).")
+    return [LocationCandidate(h["lat"], h["lon"], h["confidence"], "VISUAL_PLACE_MATCH",
+                              f"Same place as a geotagged Mapillary street photo in {h['city']} (MegaLoc similarity "
+                              f"{100 * h['sim']:.0f}%; {h['support']} of the next {pr.TOP_K - 1} closest photos were taken "
+                              f"within {int(1000 * pr.AGREE_KM)} m of it)", radius_km=h["radius_km"])]
+
+
 def _corroborate(landmarks, others):
     """A GeoCLIP or street-photo guess a few km from a recognised landmark is the same answer at a coarser
     resolution: it raises the landmark's confidence and is folded into it, so it does not compete with the exact
@@ -195,7 +216,8 @@ def run_visual_pipeline(image_bgr, index_path, meta_path, geographic_prior=None,
         # GeoCLIP and street matching run for every photo, oblique drone shots included (GeoCLIP was trained on them;
         # on our test photos satellite matching put oblique city views 235-890 km off). Landmarks and AI vision first.
         geo = _geoclip_candidates(gc)
-        exact = _landmark_candidates(gc, area, notes) + _ai_vision_candidates(image_bgr, area, notes)
+        exact = (_landmark_candidates(gc, area, notes) + _place_candidates(image_bgr, area, notes)
+                 + _ai_vision_candidates(image_bgr, area, notes))
         landmarks = exact + _corroborate(exact, geo + _gate_street(_street_candidates(image_bgr, area, notes), geo))
         if gc["ground_prob"] >= GROUND_THRESHOLD:
             return {"point_candidates": landmarks, "region_priors": region_priors,

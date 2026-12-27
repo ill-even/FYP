@@ -44,12 +44,21 @@ if (Test-Path data\landmark_index\landmark_photo_embeddings.npy) {    # built by
     New-Item -ItemType Directory -Force "$app\data\landmark_index" | Out-Null
     Copy-Item data\landmark_index\* "$app\data\landmark_index\"
 } else { Write-Host "  (no data\landmark_index -- landmark recognition will be off)" -ForegroundColor Yellow }
+$placeOn = Test-Path data\place_index\megaloc_emb.npy           # built by tools/dense_place_index.py build
+if ($placeOn) {
+    New-Item -ItemType Directory -Force "$app\data\place_index" | Out-Null
+    Copy-Item data\place_index\megaloc_emb.npy, data\place_index\meta.parquet "$app\data\place_index\"
+} else { Write-Host "  (no data\place_index -- exact-spot street matching will be off)" -ForegroundColor Yellow }
 
 $hub = "$env:USERPROFILE\.cache\huggingface\hub"
 New-Item -ItemType Directory -Force "$app\models\huggingface\hub" | Out-Null
 foreach ($m in "models--openai--clip-vit-large-patch14", "models--google--siglip-base-patch16-224") {
     if (-not (Test-Path "$hub\$m")) { throw "$m not in the HuggingFace cache -- run one analysis from source first" }
     Copy-Item -Recurse "$hub\$m" "$app\models\huggingface\hub\"
+}
+if ($placeOn) {
+    if (-not (Test-Path "$hub\models--gberton--MegaLoc")) { throw "MegaLoc weights not in the HuggingFace cache -- run tools/pilot_megaloc.py once" }
+    Copy-Item -Recurse "$hub\models--gberton--MegaLoc" "$app\models\huggingface\hub\"
 }
 if (-not (Test-Path "$env:USERPROFILE\.paddlex\official_models")) { throw "PaddleOCR models missing -- run one analysis from source first" }
 New-Item -ItemType Directory -Force "$app\models\paddlex" | Out-Null

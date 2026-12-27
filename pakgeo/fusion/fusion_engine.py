@@ -71,6 +71,14 @@ CLUSTER_RADIUS_KM = 1.0
 TOP_K = 5
 REGION_PRIOR_BOOST = 0.20       # max multiplicative boost (at prior confidence == 1.0)
 RENORMALIZE_MISSING = False     # see design note 2 above
+# Design note 6: exact-spot street matches (pipeline3/place_recognition.py) carry a confidence that IS a measured
+# precision (share of held-out matches in the same similarity band right within 250 m). With the fixed 0.30 visual
+# weight even a 96%-right pin would score below an uncalibrated single OCR place-name match (those were right 6 of 10
+# times on the 417-photo replay). A cluster holding such a pin with measured precision >= CALIBRATED_MIN_CONF scores
+# at least CALIBRATED_FLOOR x that precision. Nothing else changes; weaker street matches are scored as before.
+CALIBRATED_SOURCES = {"VISUAL_PLACE_MATCH"}
+CALIBRATED_MIN_CONF = 0.80
+CALIBRATED_FLOOR = 0.60
 
 RegionLookupFn = Callable[[float, float], Optional[str]]
 
@@ -220,6 +228,10 @@ def run_fusion(
         composite = sum(contributions.values())
         mult = _region_prior_multiplier(anchor.lat, anchor.lon, all_region_priors, region_lookup)
         composite = min(1.0, composite * mult)
+        calibrated = [c.confidence for c, p in cl.members
+                      if p == "visual" and c.source in CALIBRATED_SOURCES and c.confidence >= CALIBRATED_MIN_CONF]
+        if calibrated:
+            composite = max(composite, CALIBRATED_FLOOR * max(calibrated))
 
         if not in_pakistan_bbox(anchor.lat, anchor.lon):
             continue  # Pakistan bounding-box filter (spec stage 4)
