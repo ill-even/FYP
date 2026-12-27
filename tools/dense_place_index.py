@@ -107,18 +107,18 @@ def _load():
     emb = np.concatenate(embs).astype(np.float32)
     emb /= np.linalg.norm(emb, axis=1, keepdims=True) + 1e-8
     dense_cities = {r["city"] for r in rows if r["set"] == "dense"}
-    keep = [k for k, r in enumerate(rows) if r["set"] == "dense" or r["city"] not in dense_cities]
+    keep = [k for k, r in enumerate(rows) if r["set"] == "dense"]          # same database as the shipped index
     return emb[keep].astype(np.float16), [rows[k] for k in keep]
 
 
-def evaluate(n_queries=1500):
+def evaluate(n_queries=1500, only_city=None):
     emb, rows = _load()
     lat = np.array([r["lat"] for r in rows])
     lon = np.array([r["lon"] for r in rows])
     seq = np.array([r["sequence"] or r["id"] for r in rows])
     city = np.array([r["city"] for r in rows])
     rng = np.random.default_rng(20261227)
-    dense_idx = np.array([k for k, r in enumerate(rows) if r["set"] == "dense"])
+    dense_idx = np.array([k for k, r in enumerate(rows) if r["set"] == "dense" and (only_city is None or r["city"] == only_city)])
     q_idx = rng.choice(dense_idx, size=min(n_queries, len(dense_idx)), replace=False)
     db32 = emb.astype(np.float32)
     res = []
@@ -165,7 +165,9 @@ def evaluate(n_queries=1500):
                              "right_250m_pct": round(100 * (err[m] <= 0.25).mean(), 1) if m.any() else None,
                              "right_1km_pct": round(100 * (err[m] <= 1).mean(), 1) if m.any() else None})
     out["queries_detail"] = res
-    json.dump(out, open(RESULTS, "w", encoding="utf-8"), indent=1)
+    out["query_city"] = only_city or "all"
+    json.dump(out, open(RESULTS if only_city is None else RESULTS.replace(".json", f"_{only_city.split('/')[0].lower()}.json"),
+                        "w", encoding="utf-8"), indent=1)
     for b in out["bands"]:
         print("  band", b)
     print(json.dumps({k: v for k, v in out.items() if k != "calibration"}, indent=1))
@@ -197,6 +199,6 @@ if __name__ == "__main__":
     elif cmd == "import":
         import_zip(sys.argv[2:])
     elif cmd == "eval":
-        evaluate(int(sys.argv[2]) if len(sys.argv) > 2 else 1500)
+        evaluate(int(sys.argv[2]) if len(sys.argv) > 2 else 1500, sys.argv[3] if len(sys.argv) > 3 else None)
     elif cmd == "build":
         build()
