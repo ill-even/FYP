@@ -63,3 +63,4 @@ _prep/results/
 
 # local API tokens
 .secrets/
+_prep/colab/megaloc_bundle.zip

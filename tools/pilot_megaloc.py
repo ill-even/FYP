@@ -114,8 +114,11 @@ def evaluate():
         for name, E in (("geoclip", G), ("megaloc", M)):
             s = E @ E[i]
             s[hide] = -9
-            j = int(np.argmax(s))
+            top = np.argsort(-s)[:5]
+            j = int(top[0])
             row[name + "_km"] = float(d_all[j])
+            row[name + "_sim"] = float(s[j])
+            row[name + "_support"] = int(sum(_hav(lat[j], lon[j], lat[k], lon[k]) <= 0.25 for k in top[1:]))
         rows.append(row)
 
     def summ(rs):
@@ -131,6 +134,22 @@ def evaluate():
                      "image_size": "256x192 thumbnails", "seed": SEED},
            "all": summ(rows), "answerable_100m": summ([r for r in rows if r["answerable_100m"]]),
            "by_city": {c: summ([r for r in rows if r["city"] == c]) for c in sorted(set(city[q]))}}
+    # calibration: a pin is only worth showing above a similarity where most such matches were right
+    calib = {}
+    for name in ("geoclip", "megaloc"):
+        sims = np.array([r[name + "_sim"] for r in rows])
+        km = np.array([r[name + "_km"] for r in rows])
+        sup = np.array([r[name + "_support"] for r in rows])
+        tab = []
+        for t in np.round(np.quantile(sims, [0.0, 0.25, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95]), 3):
+            for need in (0, 1):
+                sel = (sims >= t) & (sup >= need)
+                if sel.sum() >= 10:
+                    tab.append({"sim_min": float(t), "support_min": need, "share_of_photos": round(100 * float(sel.mean()), 1),
+                                "right_250m": round(100 * float((km[sel] <= 0.25).mean()), 1),
+                                "right_1km": round(100 * float((km[sel] <= 1.0).mean()), 1)})
+        calib[name] = tab
+    res["calibration"] = calib
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump({**res, "rows": rows}, f, indent=1)
