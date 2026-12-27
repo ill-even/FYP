@@ -60,3 +60,6 @@ _prep/colab/aigen_pk_bundle.zip
 _prep/report_src/
 _prep/guide_src/
 _prep/results/
+
+# local API tokens
+.secrets/
