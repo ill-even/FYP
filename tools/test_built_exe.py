@@ -25,7 +25,8 @@ FILES = [("genuine Mapillary", r"data\eval\mapillary\images\mly_823560861957241.
          ("UIT sign photo", r"Test Photos\Sindh\Capture.PNG"),
          ("user's AI image", r"data\eval\user_cases\soomro_ai.png"),
          ("JFIF photo", r"Test Photos\Islamabad\images (1).jfif"),
-         ("Dolmen Mall photo", r"data\eval\user_cases\dolmen_clifton.jpg")]
+         ("Dolmen Mall photo", r"data\eval\user_cases\dolmen_clifton.jpg"),
+         ("Empress Market (exact-spot street match)", r"Test Photos\Sindh\3b12ccc3-7368-4444-9e1e-5d3dc655fa6b.jpg")]
 
 
 def summary(case):

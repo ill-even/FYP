@@ -331,13 +331,25 @@ ORIGIN_TEXT = {
 }
 
 
+# AI-generation wording (display only; CC-MAD's own verdict and Gap X3 still use DECISION_THRESHOLD 0.5). Measured on
+# data/eval/ai_modern (2026-12-27): real photos scoring >= 0.8 were 6.7% of DOCCI and 0% of ImageNet (40% and 13% at
+# >= 0.5), while most AI images score above 0.8. So 0.5-0.8 reads "LIKELY AI" rather than a hard "AI GENERATED".
+AI_STRONG = 0.8
+
+
+def ai_label(p):
+    from forensics_engine.ccmad.ccmad_module import DECISION_THRESHOLD
+    return "AI GENERATED" if p >= AI_STRONG else "LIKELY AI" if p >= DECISION_THRESHOLD else "REAL"
+
+
 def _image_origin(pr, ai):
-    """Real camera / Real unknown camera / AI generated. A fingerprint match is physical evidence of a real sensor,
-    so it wins; otherwise either the sensor-noise classifier or the AI-generation detector calling AI decides."""
+    """Real camera / Real unknown camera / AI generated (the three classes the supervisor asked for). A fingerprint
+    match is physical evidence of a real sensor, so it wins; otherwise the sensor-noise classifier calling AI, or the
+    AI-generation detector at its strong level (AI_STRONG), decides. A LIKELY AI score is explained in the summary."""
     pm = pr.get("phone_match") or {}
     if pr.get("matched_camera") or pm.get("matched_phone"):
         return "REAL CAMERA"
-    if pr["pad"] == "AI_PROCESSED" or (ai or {}).get("verdict") == "AI_GENERATED":
+    if pr["pad"] == "AI_PROCESSED" or (ai or {}).get("probability", 0) >= AI_STRONG:
         return "AI GENERATED"
     return "REAL UNKNOWN CAMERA"
 
@@ -413,8 +425,12 @@ def build_forensic_cards(result):
     else:
         c_out = outs.get("ccmad") or {}
         imp = ai["branch_breakdown"].get("model_branch_importance", {})
-        st = _status_from_prob(ai["probability"])
-        summary = f"Verdict: {ai['verdict'].replace('_', ' ')} (confidence {pct(ai['confidence'])})."
+        label = ai_label(ai["probability"])
+        st = _status_from_prob(ai["probability"], hi=AI_STRONG)
+        summary = f"Verdict: {label} (likelihood {pct(ai['probability'])})."
+        if label == "LIKELY AI":
+            summary += (" Between 50% and 80% some sharp, heavily processed real photos also score, so this is a warning "
+                        "to check, not a final call.")
         if loc_found and st == "CLEAN":
             st = "SUSPICIOUS"
             summary += (" CC-MAD scores the whole image, but a localised manipulation was found (outlined): a small "
@@ -453,7 +469,10 @@ def build_forensic_cards(result):
             "key": "prnu", "title": "Sensor Fingerprint · Image Origin", "module": "PRNU-PAD",
             "status": {"AI GENERATED": "ANOMALY", "REAL CAMERA": "CLEAN"}.get(origin, "CLEAN"),
             "metric": origin, "metric_label": "image origin", "bar": None,
-            "summary": ORIGIN_TEXT[origin],
+            "summary": ORIGIN_TEXT[origin] + (f" The AI-generation detector rates the image LIKELY AI "
+                                              f"({pct(ai['probability'])}), below the level where the origin is called "
+                                              "AI GENERATED." if origin != "AI GENERATED" and ai
+                                              and ai_label(ai["probability"]) == "LIKELY AI" else ""),
             "details": [{"label": "Origin", "value": origin},
                         {"label": "Sensor noise AI-processing likelihood", "value": pct(p)},
                         {"label": "Fingerprint match strength (PCE)", "value": f"{pr['pce_score']:.1f}"}],

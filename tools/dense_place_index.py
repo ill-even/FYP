@@ -1,6 +1,7 @@
 """Exact-spot index from the dense Mapillary photos (tools/mapillary_dense.py) for pakgeo/pipeline3/place_recognition.py.
 
     python tools/dense_place_index.py bundle Karachi      zip a city's photos for Colab -> _prep/colab/dense_karachi.zip
+    python tools/dense_place_index.py bundle pending p1   every downloaded photo not yet described -> dense_p1.zip
     python tools/dense_place_index.py import <zip>...     MegaLoc results from Colab (_prep/colab/megaloc_dense_colab.ipynb)
     python tools/dense_place_index.py eval [N]            held-out test on N query photos -> data/eval/dense_megaloc_results.json
     python tools/dense_place_index.py build               data/place_index/megaloc_emb.npy + meta.parquet
@@ -37,10 +38,22 @@ def _hav(lat1, lon1, lat2, lon2):
     return 6371.0 * 2 * np.arcsin(np.sqrt(a))
 
 
-def bundle(city):
+def _described():
+    ids = set()
+    for f in glob.glob(os.path.join(DENSE_EMB, "*.npz")):
+        ids |= {str(i) for i in np.load(f)["ids"]}
+    return ids
+
+
+def bundle(city, name=None):
+    """city: a city name, or 'pending' = every downloaded photo that has no MegaLoc descriptor yet."""
     recs = [json.loads(l) for l in open(os.path.join(DENSE, "_selected.jsonl"), encoding="utf-8")]
-    ids = [r["id"] for r in recs if r["city"].lower().startswith(city.lower())]
-    name = city.lower().split("/")[0]
+    if city == "pending":
+        done = _described()
+        ids = [r["id"] for r in recs if r["id"] not in done]
+    else:
+        ids = [r["id"] for r in recs if r["city"].lower().startswith(city.lower())]
+    name = name or city.lower().split("/")[0]
     out = os.path.join(ROOT, "_prep", "colab", f"dense_{name}.zip")
     n = 0
     with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED) as z:
@@ -180,7 +193,7 @@ def build():
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "bundle":
-        bundle(sys.argv[2])
+        bundle(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
     elif cmd == "import":
         import_zip(sys.argv[2:])
     elif cmd == "eval":
