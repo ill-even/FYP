@@ -100,7 +100,7 @@ def run_pipeline2_dual(image_bgr, tamper_mask=None, online_lookup=False, area=No
                                        online_lookup=online_lookup, area=area)
         notes = list(r["notes"])
         if gated and excluded:
-            notes.insert(0, f"{excluded} of {len(detections)} text region(s) lie inside the ELA tamper mask and were excluded.")
+            notes.insert(0, f"{excluded} of {len(detections)} text region(s) lie inside an edited area and were left out.")
         return PipelineOutput(pipeline="ocr", ran=r["ran"], candidates=r["point_candidates"],
                               region_priors=r["region_priors"], regions_excluded=gated and excluded > 0,
                               notes="; ".join(notes) if notes else None)

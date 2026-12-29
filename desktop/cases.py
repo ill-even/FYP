@@ -4,6 +4,8 @@ import os
 import re
 import shutil
 
+from .plain import upgrade
+
 _ID = re.compile(r"^PKG-\d{8}-\d{6}$")
 
 
@@ -41,16 +43,16 @@ def list_cases(cases_dir):
             continue
         top = (c.get("geolocation", {}).get("candidates") or [None])[0]
         out.append({"case_id": c["case_id"], "created": c.get("created"), "filename": c.get("image", {}).get("filename"),
-                    "threat_count": c.get("threat_count", 0), "score_text": c.get("forensics", {}).get("score_text"),
+                    "threat_count": c.get("threat_count", 0), "answer": upgrade(c)["forensics"]["answer"],
                     "top_location": None if not top else {
-                        "lat": top["lat"], "lon": top["lon"], "province": top.get("province"), "score_text": top["score_text"]},
+                        "lat": top["lat"], "lon": top["lon"], "province": top.get("province")},
                     "notes": c.get("analyst_notes", "")})
     return out
 
 
 def load_case(cases_dir, case_id):
     with open(os.path.join(_dir(cases_dir, case_id), "case.json"), encoding="utf-8") as f:
-        return json.load(f)
+        return upgrade(json.load(f))
 
 
 def delete_case(cases_dir, case_id):

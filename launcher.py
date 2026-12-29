@@ -31,9 +31,9 @@ def _selftest(image_path):
     case = engine.run_case(image_path, config.load_settings(),
                            progress=lambda **kw: print(f"{kw['fraction'] * 100:5.1f}% {kw['state']:8s} {kw['label']}", flush=True))
     out = os.path.join(config.LOG_DIR, "selftest.json")
-    summary = {"seconds": round(time.time() - t0, 1), "threat_count": case["threat_count"],
+    summary = {"seconds": round(time.time() - t0, 1), "threat_count": case["threat_count"], "answer": case["forensics"]["answer"],
                "modules": case["forensics"]["modules"], "pipelines": case["geolocation"]["pipelines"],
-               "top_candidates": [{k: c[k] for k in ("rank", "lat", "lon", "score_text", "province")}
+               "top_candidates": [{k: c[k] for k in ("rank", "lat", "lon", "score", "city_sure", "exact_sure", "province")}
                                   for c in case["geolocation"]["candidates"]]}
     with open(out, "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)

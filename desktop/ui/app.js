@@ -158,9 +158,9 @@ function startScan() {
   go("scan");
 }
 function setProgress(f, text) {
-  const p = Math.round(f * 100);
-  $("#scan-pct").textContent = p + "%";
-  $("#scan-bar").style.width = p + "%";
+  const done = $$("#scan-stages .stage.done, #scan-stages .stage.failed").length;
+  $("#scan-pct").textContent = f >= 1 ? "DONE" : `STEP ${Math.min(done + 1, STAGES.length)} OF ${STAGES.length}`;
+  $("#scan-bar").style.width = Math.round(f * 100) + "%";
   if (text) $("#scan-now").textContent = text;
 }
 window.PK = {
@@ -200,20 +200,19 @@ function setTab(name) {
   if (name === "geo" && S.map) setTimeout(() => { S.map.invalidateSize(); focusCandidate(S.selected, false); }, 60);
 }
 
+const ANSWER_CLASS = { YES: "ANOMALY", "NOT SURE": "SUSPICIOUS", NO: "CLEAN" };
 function renderForensics(c) {
   const f = c.forensics;
-  const score = f.score ?? 0;
-  // label from the reliable modules' verdicts (Gap X3 headline_verdict); cases saved before it existed use the old cut-offs
-  const cls = f.headline ? f.headline.label : score >= 0.7 ? "ANOMALY" : score >= 0.4 ? "SUSPICIOUS" : "CLEAN";
-  const col = { ANOMALY: "var(--red)", SUSPICIOUS: "var(--amber)", CLEAN: "var(--green)" }[cls];
-  const why = f.headline ? (f.headline.reasons.length ? f.headline.reasons.join(" · ") : "No reliable module fired") : "";
+  const cls = ANSWER_CLASS[f.answer] || "";
+  const col = { YES: "var(--red)", "NOT SURE": "var(--amber)", NO: "var(--green)" }[f.answer] || "var(--line-2)";
+  const why = !f.available ? "" : (f.reasons || []).length ? "Because of: " + f.reasons.join(" · ") : f.answer === "NO" ? "No test found a problem" : "";
   const flags = (f.flags || []).map((x) => `<div class="flag ${esc(x.priority)}"><b>[${esc(x.priority)}] ${esc(x.signal.replace(/_/g, " "))}</b>${esc(x.message)}</div>`).join("");
   $("#overall").innerHTML = `
-    <div class="section-label" style="margin-top:0">OVERALL MANIPULATION SCORE</div>
-    <div class="ring" style="--p:${Math.round(score * 100)};--c:${col}"><div><div><b class="${cls}">${esc(f.score_text)}</b><span>${f.available ? cls : "UNAVAILABLE"}</span></div></div></div>
+    <div class="section-label" style="margin-top:0">EDITED, AI MADE OR HIDING DATA?</div>
+    <div class="ring" style="--p:100;--c:${col}"><div><div><b class="${cls}" style="${f.answer === "NOT SURE" ? "font-size:22px" : ""}">${esc(f.available ? f.answer : "—")}</b><span>${f.available ? "" : "UNAVAILABLE"}</span></div></div></div>
     ${why ? `<div class="note" style="text-align:center">${esc(why)}</div>` : ""}
     <div class="details" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
-      <div><span class="lbl" style="color:var(--muted);font-size:9px;letter-spacing:.14em;font-weight:800">ANOMALIES</span><br><b class="big" style="font-family:var(--mono);font-size:18px">${f.anomaly_count}</b></div>
+      <div><span class="lbl" style="color:var(--muted);font-size:9px;letter-spacing:.14em;font-weight:800">PROBLEMS FOUND</span><br><b class="big" style="font-family:var(--mono);font-size:18px">${f.anomaly_count}</b></div>
       <div><span class="lbl" style="color:var(--muted);font-size:9px;letter-spacing:.14em;font-weight:800">PRIORITY FLAGS</span><br><b style="font-family:var(--mono);font-size:18px">${(f.flags || []).length}</b></div>
     </div>
     ${f.error ? `<div class="flag HIGH"><b>FORENSICS ENGINE UNAVAILABLE</b>${esc(f.error)}</div>` : ""}
@@ -232,8 +231,8 @@ function card(m) {
   const rel = m.reliability ? `<span class="rel ${m.reliability.level}" title="${esc(m.reliability.basis)}">${m.reliability.level} RELIABILITY</span>` : "";
   return `<div class="card mod">
     <div class="mod-head"><div class="ico">${icon(MOD_ICON[m.key] || "scan")}</div>
-      <div><h4>${esc(m.title)}</h4><div class="st ${m.status}">${m.status}</div></div>
-      <div class="metric"><b>${esc(m.metric)}</b><span>${esc(m.metric_label)}</span></div></div>
+      <div><h4>${esc(m.title)}</h4><div class="st ${m.status}">${m.status === "OFFLINE" ? "OFFLINE" : ""}</div></div>
+      <div class="metric"><b class="${ANSWER_CLASS[m.metric] && m.key !== "compression" ? ANSWER_CLASS[m.metric] : ""}">${esc(m.metric)}</b><span>${esc(m.metric_label)}</span></div></div>
     ${bar}<p>${esc(m.summary)}</p>${details}
     <div class="visual">${visual}</div>
     <div class="foot"><span>${esc(m.module)}</span>${rel}${notes}</div></div>`;
@@ -278,34 +277,26 @@ function histChart(hist) {
   const ticks = [hist.x0, 0, hist.x0 + n - 1].map((v) => `<text x="${l + (v - hist.x0 + 0.5) * bw}" y="${h - b + 14}" class="tk" text-anchor="middle">${v}</text>`).join("");
   return svgFrame(`DCT COEFFICIENT ${hist.coef} HISTOGRAM · 8×8 JPEG GRID`, axisLines(w, h) + ticks + bars);
 }
-function barsChart(bars) {
-  const rowH = 30, w = CH.w, l = 150, r = 54, h = 26 + bars.length * rowH, pw = w - l - r;
-  const rows = bars.map((bar, i) => {
-    const y = 24 + i * rowH, v = Math.max(0, Math.min(1, bar.value)), fired = bar.value >= bar.threshold;
-    return `<text x="${l - 8}" y="${y + 13}" class="bl" text-anchor="end">${esc(bar.label)}</text>
-      <rect x="${l}" y="${y + 2}" width="${pw}" height="16" class="bt"/>
-      <rect x="${l}" y="${y + 2}" width="${(v * pw).toFixed(1)}" height="16" class="${fired ? "bf" : "bc"}"/>
-      <line x1="${l + bar.threshold * pw}" y1="${y - 1}" x2="${l + bar.threshold * pw}" y2="${y + 21}" class="th"/>
-      <text x="${w - r + 6}" y="${y + 14}" class="bv">${Math.round(bar.value * 100)}%</text>`;
-  }).join("");
-  return svgFrame("AI-GENERATION SIGNALS · bar = probability, line = threshold", rows, w, h);
+function answersTable(rows) {
+  return `<div class="details">${rows.map((r) => `<div><span>${esc(r.label)} says AI</span><b>${esc(r.answer)}</b></div>`).join("")}</div>`;
 }
 function renderChart(c) {
   if (c.kind === "jpeg") return `<div class="charts">${c.ghost && c.ghost.length ? ghostChart(c.ghost, c.valleys || [], c.own) : ""}${c.hist ? histChart(c.hist) : ""}</div>`;
-  if (c.kind === "bars") return `<div class="charts">${barsChart(c.bars)}</div>`;
+  if (c.kind === "answers") return `<div class="charts">${answersTable(c.rows)}</div>`;
   return "";
 }
 
+const sure = (k) => `CITY SURE: ${esc(k.city_sure)} · SPOT SURE: ${esc(k.exact_sure)}`;
 function renderEvidence(c) {
   const g = c.geolocation;
-  $("#ev-cands").innerHTML = `<h4>RANKED LOCATIONS · LOCATABILITY ${esc(g.locatability_text)}</h4>` + (g.candidates.length ? g.candidates.map((k) => `
-    <div class="ev-cand"><h4><span class="chip">#${k.rank}</span>${esc(k.province || "Unknown province")} · ${esc(k.score_text)} · ±${esc(k.radius_text)}</h4>
+  $("#ev-cands").innerHTML = `<h4>RANKED LOCATIONS · EASY TO LOCATE: ${esc(g.easy_text)}</h4>` + (g.candidates.length ? g.candidates.map((k) => `
+    <div class="ev-cand"><h4><span class="chip">#${k.rank}</span>${esc(k.province || "Unknown province")} · ${sure(k)} · ±${esc(k.radius_text)}</h4>
       <ol>${k.evidence.map((e) => `<li>${esc(e)}</li>`).join("")}</ol>
-      <div class="contrib">${k.contributions.map((x) => `<span>${esc(x.pipeline)} <b>${esc(x.value)}</b></span>`).join("")}</div></div>`).join("")
+      <div class="contrib">${k.contributions.map((x) => `<span>${esc(x.pipeline)} supports it: <b>${esc(x.value)}</b></span>`).join("")}</div></div>`).join("")
     : `<div class="empty-state">NO LOCATION CANDIDATES SURVIVED FUSION</div>`);
   if (g.candidates_no_ela && !g.no_ela_same) {
-    $("#ev-cands").innerHTML += `<h4 style="margin-top:22px;color:var(--blue-2)">WITHOUT ELA GATING · ${g.ocr_text_regions_excluded} TEXT REGION(S) RESTORED</h4>` +
-      g.candidates_no_ela.map((k) => `<div class="ev-cand"><h4><span class="chip">B${k.rank}</span>${esc(k.province || "Unknown province")} · ${esc(k.score_text)} · ±${esc(k.radius_text)}</h4>
+    $("#ev-cands").innerHTML += `<h4 style="margin-top:22px;color:var(--blue-2)">WITH TEXT FROM EDITED AREAS · ${g.ocr_text_regions_excluded} TEXT REGION(S) RESTORED</h4>` +
+      g.candidates_no_ela.map((k) => `<div class="ev-cand"><h4><span class="chip">B${k.rank}</span>${esc(k.province || "Unknown province")} · ${sure(k)} · ±${esc(k.radius_text)}</h4>
       <ol>${k.evidence.map((e) => `<li>${esc(e)}</li>`).join("")}</ol></div>`).join("");
   }
   const names = { metadata: "PIPELINE 1 · METADATA", ocr: "PIPELINE 2 · OCR + GAZETTEER", visual: "PIPELINE 3 · SATELLITE + REGIONAL STYLE" };
@@ -397,8 +388,8 @@ function renderMap(c) {
     S.layers[set[0] + "m" + i] = marker.addTo(S.map);
   }));
   $("#cand-strip").innerHTML = sets.map(({ set, items }) => items.map((k, i) => `<div class="cand ${set === "blue" ? "blue" : ""}" data-set="${set}" data-i="${i}">
-    <div class="r">${set === "blue" ? "NO-ELA " : ""}#${k.rank} · ±${esc(k.radius_text)}</div>
-    <div class="s">${esc(k.score_text)}</div><div class="p">${esc(k.province || "Unknown province")}</div></div>`).join("")).join("");
+    <div class="r">${set === "blue" ? "ALL TEXT " : ""}#${k.rank} · ±${esc(k.radius_text)}</div>
+    <div class="s" style="font-size:13px">CITY SURE: ${esc(k.city_sure)}<br>SPOT SURE: ${esc(k.exact_sure)}</div><div class="p">${esc(k.province || "Unknown province")}</div></div>`).join("")).join("");
   $$("#cand-strip .cand").forEach((el) => (el.onclick = () => focusCandidate({ set: el.dataset.set, i: +el.dataset.i })));
   focusCandidate(g.candidates.length ? { set: "red", i: 0 } : { set: "blue", i: 0 }, false);
 }
@@ -410,9 +401,9 @@ $("#btn-zoom-exact").onclick = zoomToExact;
 function renderLegend(c) {
   const g = c.geolocation, el = $("#map-legend");
   const blue = blueOnly(g).length;
-  const rows = [`<div class="row"><i class="red"></i>Predicted location (OCR gated by ELA tamper mask)</div>`];
-  if (blue) rows.push(`<label class="row"><input type="checkbox" id="show-blue" ${S.showBlue === false ? "" : "checked"}><i class="blue"></i>Without ELA · ${g.ocr_text_regions_excluded} sign text region(s) restored · ${blue} different location(s)</label>`);
-  else if (g.ocr_text_regions_excluded) rows.push(`<div class="row"><i class="blue"></i>Without ELA: same locations (the ${g.ocr_text_regions_excluded} masked text region(s) didn't change the fix)</div>`);
+  const rows = [`<div class="row"><i class="red"></i>Predicted location (text in edited areas ignored)</div>`];
+  if (blue) rows.push(`<label class="row"><input type="checkbox" id="show-blue" ${S.showBlue === false ? "" : "checked"}><i class="blue"></i>With all text · ${g.ocr_text_regions_excluded} sign text region(s) restored · ${blue} different location(s)</label>`);
+  else if (g.ocr_text_regions_excluded) rows.push(`<div class="row"><i class="blue"></i>With all text: same locations (the ${g.ocr_text_regions_excluded} masked text region(s) didn't change the fix)</div>`);
   if (g.area) rows.push(`<div class="row"><i class="purple"></i>Search area: ${esc(g.area_text)}${g.dropped_outside_area ? ` · ${g.dropped_outside_area} candidate(s) outside it dropped` : ""}</div>`);
   el.innerHTML = rows.join("");
   el.classList.toggle("show", rows.length > 1);
@@ -434,7 +425,7 @@ function focusCandidate(sel, animate = true) {
     S.layers[set[0] + "m" + j].setZIndexOffset(on ? 1000 : 0);
   }));
   $$("#cand-strip .cand").forEach((el) => el.classList.toggle("sel", el.dataset.set === sel.set && +el.dataset.i === sel.i));
-  $("#loc-chip").innerHTML = `<span>LAT <b>${k.lat.toFixed(6)}</b></span><span>LON <b>${k.lon.toFixed(6)}</b></span><span>CONFIDENCE <b>${esc(k.score_text)}</b></span><span>RADIUS <b>±${esc(k.radius_text)}</b></span>`;
+  $("#loc-chip").innerHTML = `<span>LAT <b>${k.lat.toFixed(6)}</b></span><span>LON <b>${k.lon.toFixed(6)}</b></span><span>SURE OF CITY <b>${esc(k.city_sure)}</b></span><span>SURE OF EXACT SPOT <b>${esc(k.exact_sure)}</b></span><span>RADIUS <b>±${esc(k.radius_text)}</b></span>`;
   // zoom to the pin itself (at most ~1.5 km across); ZOOM TO EXACT LOCATION goes to street level
   const bounds = L.latLng(k.lat, k.lon).toBounds(2000 * Math.min(Math.max(k.radius_km, 0.12), 1.5)).pad(0.35);
   const opts = { paddingTopLeft: [20, 60], paddingBottomRight: [400, 90], maxZoom: 17 };
@@ -443,8 +434,8 @@ function focusCandidate(sel, animate = true) {
 }
 async function renderIntel(k, set = "red") {
   const key = `${k.lat.toFixed(5)},${k.lon.toFixed(5)}`;
-  const tag = set === "blue" ? "NO-ELA CANDIDATE" : "CANDIDATE";
-  const head = `<h5>LOCATION INTEL<small>${tag} #${k.rank} · ${esc(k.score_text)} CONFIDENCE · ±${esc(k.radius_text)}</small></h5>`;
+  const tag = set === "blue" ? "ALL-TEXT CANDIDATE" : "CANDIDATE";
+  const head = `<h5>LOCATION INTEL<small>${tag} #${k.rank} · ${sure(k)} · ±${esc(k.radius_text)}</small></h5>`;
   if (!S.intel[key]) {
     $("#intel").innerHTML = head + `<div class="body"><span class="spinner"></span><span style="color:var(--text-2);font-size:12px">Querying address and landmarks…</span></div>`;
     const res = await api().location_intel(k.lat, k.lon, k.radius_km);
@@ -492,7 +483,7 @@ async function loadCases() {
       <div class="ico ${c.threat_count ? "red" : "teal"}" style="width:44px;height:44px;border-radius:9px;display:grid;place-items:center;border:1px solid">${icon(c.threat_count ? "alert" : "shield")}</div>
       <div><div class="id">${esc(c.case_id)}</div><div class="meta">${esc(c.filename)} · ${esc(fmtTime(c.created))}</div></div>
       <div><div class="lbl">TOP LOCATION</div><div>${c.top_location ? `${esc(c.top_location.province || "Unknown")} · ${c.top_location.lat.toFixed(4)}, ${c.top_location.lon.toFixed(4)}` : "no fix"}</div></div>
-      <div><div class="lbl">MANIPULATION</div><div class="big">${esc(c.score_text || "—")}</div></div>
+      <div><div class="lbl">PROBLEM FOUND?</div><div class="big ${ANSWER_CLASS[c.answer] || ""}">${esc(c.answer || "—")}</div></div>
       <div><div class="lbl">THREATS</div><div class="big ${c.threat_count ? "ANOMALY" : "CLEAN"}">${c.threat_count}</div></div>
       <div class="btn-row"><button class="btn primary small" data-open="${esc(c.case_id)}">OPEN</button><button class="btn danger small" data-del="${esc(c.case_id)}">${icon("trash")}</button></div>
     </div>`).join("") : `<div class="empty-state">NO ARCHIVED CASES · RUN AN ANALYSIS AND SAVE IT FROM THE GEOLOCATION TAB</div>`;

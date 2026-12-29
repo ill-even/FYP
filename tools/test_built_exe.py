@@ -30,9 +30,9 @@ FILES = [("genuine Mapillary", r"data\eval\mapillary\images\mly_823560861957241.
 
 
 def summary(case):
-    return {"threat_count": case["threat_count"], "modules": case["forensics"]["modules"],
+    return {"threat_count": case["threat_count"], "answer": case["forensics"]["answer"], "modules": case["forensics"]["modules"],
             "pipelines": case["geolocation"]["pipelines"],
-            "top_candidates": [{k: c[k] for k in ("rank", "lat", "lon", "score_text", "province")}
+            "top_candidates": [{k: c[k] for k in ("rank", "lat", "lon", "score", "city_sure", "exact_sure", "province")}
                                for c in case["geolocation"]["candidates"]]}
 
 

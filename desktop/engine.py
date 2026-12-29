@@ -1,16 +1,14 @@
 """Runs one full analysis (Forensics Engine -> PAKGEO pipelines 1-3 -> Fusion)
 through backend.py and packages the result as a JSON-ready "case" for the UI.
 
-All display formatting (percentages, counts, km) happens here so the UI never
-shows a raw 0.55 where 55% is meant, and so the formatting is testable.
+All display formatting happens here and in plain.py, which turns every score
+into YES, NO or NOT SURE, so the UI only prints ready texts.
 """
 from __future__ import annotations
 
-import ast
 import base64
 import datetime as _dt
 import os
-import re
 import time
 import traceback
 
@@ -23,6 +21,8 @@ from forensics_engine.pipeline import to_jsonable
 from pakgeo.common import PipelineOutput
 from pakgeo.common.regions import describe_area, in_area, normalize_area
 from pakgeo.fusion.fusion_engine import run_fusion
+from pakgeo.common.geo import haversine_km
+from .plain import NO, UNSURE, YES, city_sure, exact_sure, overall, plain, plain_list, yes, EASY_MIN
 
 # (key, label, share of the progress bar)
 STAGES = [
@@ -49,39 +49,6 @@ MODULE_LABELS = {"ela": "AECH-ELA", "mexa": "MEXA", "prnu": "PRNU-PAD", "ccmad":
 
 
 # ---------------------------------------------------------------- formatting
-def pct(x, digits=None):
-    """0.055 -> '5.5%', 0.55 -> '55%'. None -> '—'."""
-    if x is None:
-        return "—"
-    v = 100.0 * float(x)
-    if digits is None:
-        digits = 1 if 0 < abs(v) < 10 or 99.5 <= abs(v) < 100 else 0
-    return f"{v:.{digits}f}%"
-
-
-_FRACTION = re.compile(r"\b(confidence|reliability|score|p|locatability)(\s*[=:]?\s*)(0?\.\d+|1\.0+|0|1)\b(?!\s*(?:km|m)\b)", re.I)
-_LOC_NOTE = re.compile(r"^Locatability (\S+) \(([^)]+)\)(?::\s*(\{.*\}))?$")
-
-
-def humanize(text):
-    """Rewrites fractions inside pipeline/fusion prose as percentages:
-    'confidence 0.95' -> 'confidence 95%', 'p=0.05' -> 'p 5%'."""
-    if not text:
-        return text
-    m = _LOC_NOTE.match(text.strip())
-    if m:
-        out = f"Locatability {pct(float(m.group(1)))} ({m.group(2).replace('_', ' ')})"
-        if m.group(3):
-            try:
-                parts = ast.literal_eval(m.group(3))
-                out += ": " + ", ".join(f"{k.replace('_', ' ')} {pct(v) if 0 <= v <= 1 else f'{v:.0f}'}" for k, v in parts.items())
-            except (ValueError, SyntaxError):
-                pass
-        return out
-    text = _FRACTION.sub(lambda m: f"{'probability' if m.group(1) == 'p' else m.group(1)} {pct(float(m.group(3)))}", text)
-    return re.sub(r"(\d%)\s*(->|→)\s*(0?\.\d+)\b", lambda m: f"{m.group(1)} → {pct(float(m.group(3)))}", text)
-
-
 def km(x):
     if x is None:
         return "—"
@@ -251,9 +218,10 @@ def _compression_card(img, path, fr):
     return {
         "key": "compression", "title": "JPEG Compression History", "module": "AECH-ELA",
         "status": "SUSPICIOUS" if earlier else "CLEAN",
-        "metric": str(saves), "metric_label": "JPEG save" if saves == 1 else "JPEG saves", "bar": min(1.0, saves / 4),
+        "metric": yes(bool(earlier)), "metric_label": "saved as JPEG before?", "bar": None,
         "summary": summary,
-        "details": [{"label": "Last save quality (file header)", "value": f"Q{own}" if own is not None else "not a JPEG"},
+        "details": [{"label": "JPEG saves found", "value": str(saves)},
+                    {"label": "Last save quality (file header)", "value": f"Q{own}" if own is not None else "not a JPEG"},
                     {"label": "Earlier save quality (DCT double quantisation)", "value": qs or "none found"}],
         "notes": [], "reliability": _reliability(fr, "ela"), "image": None, "chart": _compression_chart(img, jh),
     }
@@ -270,21 +238,18 @@ def _provenance_rows(prov):
     return [{"label": "Provenance label in the file", "value": "none (removed by re-saving, or never added)"}]
 
 
-def _ai_chart(ai, c_out, pr, extra=()):
-    """Bars: each AI-generation signal's probability against its own decision threshold."""
+def _ai_chart(ai, c_out, pr):
+    """What each AI-generation signal says on its own, measured against its own decision threshold."""
     from forensics_engine.ccmad.ccmad_module import DECISION_THRESHOLD
-    bars = []
+    rows = []
     if c_out.get("ccmad_original_probability") is not None:
-        bars.append({"label": "CC-MAD", "value": float(c_out["ccmad_original_probability"]), "threshold": DECISION_THRESHOLD})
+        rows.append({"label": "CC-MAD", "answer": yes(c_out["ccmad_original_probability"] >= DECISION_THRESHOLD)})
     if "CLIP probe" in c_out.get("decision_branch", "") or c_out.get("model_probability") is not None:
-        bars.append({"label": "CC-MAD + CLIP probe", "value": float(c_out.get("model_probability", ai["probability"])),
-                     "threshold": DECISION_THRESHOLD})
-    for b in extra:
-        bars.append(b)
+        rows.append({"label": "CC-MAD + CLIP probe",
+                     "answer": yes(c_out.get("model_probability", ai["probability"]) >= DECISION_THRESHOLD)})
     if pr is not None:
-        p = pr["pad_confidence"] if pr["pad"] == "AI_PROCESSED" else 1 - pr["pad_confidence"]
-        bars.append({"label": "PRNU-PAD sensor noise", "value": float(p), "threshold": float(pr.get("pad_threshold") or 0.5)})
-    return {"kind": "bars", "bars": bars} if bars else None
+        rows.append({"label": "PRNU-PAD sensor noise", "answer": yes(pr["pad"] == "AI_PROCESSED")})
+    return {"kind": "answers", "rows": rows} if rows else None
 
 
 def _payload_overlay(img, payload_map, region):
@@ -303,9 +268,13 @@ def _payload_overlay(img, payload_map, region):
 
 
 # ---------------------------------------------------------------- forensic cards
+RELIABILITY_TEXT = {"HIGH": "This test is rarely wrong.", "MODERATE": "This test is usually right. Check it by eye.",
+                    "LOW": "This test is often wrong on its own. Use it as a hint."}
+
+
 def _reliability(fr, key):
     r = (fr.get("module_reliability") or {}).get(key)
-    return {"level": r["level"], "basis": r["basis"]} if r else None
+    return {"level": r["level"], "basis": RELIABILITY_TEXT[r["level"]]} if r else None
 
 
 def _phone_rows(pm, exif_make):
@@ -337,6 +306,11 @@ ORIGIN_TEXT = {
 AI_STRONG = 0.8
 
 
+def ai_answer(p):
+    from forensics_engine.ccmad.ccmad_module import DECISION_THRESHOLD
+    return YES if p >= AI_STRONG else UNSURE if p >= DECISION_THRESHOLD else NO
+
+
 def ai_label(p):
     from forensics_engine.ccmad.ccmad_module import DECISION_THRESHOLD
     return "AI GENERATED" if p >= AI_STRONG else "LIKELY AI" if p >= DECISION_THRESHOLD else "REAL"
@@ -344,12 +318,16 @@ def ai_label(p):
 
 def _image_origin(pr, ai):
     """Real camera / Real unknown camera / AI generated (the three classes the supervisor asked for). A fingerprint
-    match is physical evidence of a real sensor, so it wins; otherwise the sensor-noise classifier calling AI, or the
-    AI-generation detector at its strong level (AI_STRONG), decides. A LIKELY AI score is explained in the summary."""
+    match is physical evidence of a real sensor, so it wins; otherwise the AI-generation detector decides at its strong
+    level (AI_STRONG), or from its normal level when the sensor-noise classifier also calls AI. The sensor-noise call
+    alone is too weak to overrule the detector (it flagged 7% of genuine Mapillary photos, with the detector's
+    agreement 0%, and lost no AI image: 583-file test), and it made this card contradict the AI card."""
+    from forensics_engine.ccmad.ccmad_module import DECISION_THRESHOLD
     pm = pr.get("phone_match") or {}
     if pr.get("matched_camera") or pm.get("matched_phone"):
         return "REAL CAMERA"
-    if pr["pad"] == "AI_PROCESSED" or (ai or {}).get("probability", 0) >= AI_STRONG:
+    p = (ai or {}).get("probability", 0)
+    if p >= AI_STRONG or (pr["pad"] == "AI_PROCESSED" and p >= DECISION_THRESHOLD):
         return "AI GENERATED"
     return "REAL UNKNOWN CAMERA"
 
@@ -380,12 +358,11 @@ def build_forensic_cards(result):
             "key": "editloc", "title": "AI Edit / Manipulation Localisation", "module": "EDIT-LOC",
             "status": ("ANOMALY" if lv["integrity_score"] >= 0.5 + lv["det_threshold"] / 2 else "SUSPICIOUS") if loc_found
                       else "CLEAN",
-            "metric": pct(lv["integrity_score"]), "metric_label": "manipulation likelihood", "bar": lv["integrity_score"],
-            "summary": (f"{len(loc_boxes)} manipulated region(s) localised, {pct(lv['manipulated_fraction'])} of the image "
-                        "(outlined in red)." if loc_found else "No manipulated region localised."),
+            "metric": yes(loc_found), "metric_label": "edited part found?", "bar": None,
+            "summary": (f"{len(loc_boxes)} manipulated region(s) localised, outlined in red."
+                        if loc_found else "No manipulated region localised."),
             "details": [{"label": "Regions", "value": str(len(loc_boxes))},
-                        {"label": "Decision threshold", "value": pct(lv["det_threshold"])},
-                        {"label": "Corroborated by ELA", "value": str(lv.get("ela_corroborated_regions", 0))}],
+                        {"label": "Corroborated by ELA", "value": yes(lv.get("ela_corroborated_regions", 0))}],
             "notes": (t_out or {}).get("notes", []), "reliability": None,
             "image": _heat_overlay(img, t_out["heatmap"], loc_boxes if loc_found else []) if t_out else None,
             "image_caption": ("Colour is EDIT-LOC's estimate, pixel by pixel, of how likely that part of the photo was edited "
@@ -403,10 +380,11 @@ def build_forensic_cards(result):
         st = ("ANOMALY" if ela["localization_reliable"] else "SUSPICIOUS") if flagged else "CLEAN"
         cards.append({
             "key": "ela", "title": "Tamper Localisation", "module": "AECH-ELA", "status": st,
-            "metric": pct(cov), "metric_label": "image area flagged", "bar": min(1.0, cov * 5),
+            "metric": UNSURE if flagged else NO, "metric_label": "tampered area found?", "bar": None,
             "summary": ("Regions with inconsistent error levels were found (CNN mask outlined in red; heat = error level "
-                        "relative to texture, bright where a region was saved fewer times)." if flagged
-                        else "No region with inconsistent error levels above the 0.5% threshold."),
+                        "relative to texture, bright where a region was saved fewer times). This test alone also marks some "
+                         "real photos, so it asks for a check by eye and does not decide." if flagged
+                        else "No region with inconsistent error levels was found."),
             "details": [{"label": "Mask source", "value": ela["tamper_mask_source"].replace("_", " ")},
                         {"label": "Localisation reliable", "value": "Yes" if ela["localization_reliable"] else "No"}],
             "notes": ela["warnings"], "reliability": _reliability(fr, "ela"),
@@ -424,13 +402,12 @@ def build_forensic_cards(result):
         offline("ccmad", "AI-Generated Imagery")
     else:
         c_out = outs.get("ccmad") or {}
-        imp = ai["branch_breakdown"].get("model_branch_importance", {})
         label = ai_label(ai["probability"])
         st = _status_from_prob(ai["probability"], hi=AI_STRONG)
-        summary = f"Verdict: {label} (likelihood {pct(ai['probability'])})."
+        summary = f"Verdict: {label}."
         if label == "LIKELY AI":
-            summary += (" Between 50% and 80% some sharp, heavily processed real photos also score, so this is a warning "
-                        "to check, not a final call.")
+            summary += (" Some sharp, heavily processed real photos look like this too, so this is a warning to check, "
+                        "not a final call.")
         if loc_found and st == "CLEAN":
             st = "SUSPICIOUS"
             summary += (" CC-MAD scores the whole image, but a localised manipulation was found (outlined): a small "
@@ -438,13 +415,11 @@ def build_forensic_cards(result):
         cards.append({
             "key": "ccmad", "title": "AI-Generated Imagery", "module": "CC-MAD",
             "status": st,
-            "metric": pct(ai["probability"]), "metric_label": "whole-image likelihood", "bar": ai["probability"],
+            "metric": ai_answer(ai["probability"]), "metric_label": "AI generated?", "bar": None,
             "summary": summary,
-            "details": ([{"label": "Decided by", "value": c_out.get("decision_branch", "CC-MAD")},
-                         {"label": "CC-MAD (original) probability", "value": pct(c_out.get("ccmad_original_probability"))}]
+            "details": ([{"label": "Decided by", "value": c_out.get("decision_branch", "CC-MAD")}]
                         if c_out.get("decision_branch") else [])
-                       + _provenance_rows(c_out.get("provenance"))
-                       + [{"label": f"Branch weight · {k.replace('_', ' ')}", "value": pct(v)} for k, v in imp.items()],
+                       + _provenance_rows(c_out.get("provenance")),
             "notes": [],
             "reliability": _reliability(fr, "ccmad"),
             # CC-MAD and its CLIP branch judge the whole image and do not say where; a per-patch view of the CLIP probe
@@ -462,20 +437,18 @@ def build_forensic_cards(result):
     if pr is None:
         offline("prnu", "Sensor Fingerprint · Image Origin")
     else:
-        ai_proc = pr["pad"] == "AI_PROCESSED"
-        p = pr["pad_confidence"] if ai_proc else 1 - pr["pad_confidence"]
         origin = _image_origin(pr, ai)
         cards.append({
             "key": "prnu", "title": "Sensor Fingerprint · Image Origin", "module": "PRNU-PAD",
             "status": {"AI GENERATED": "ANOMALY", "REAL CAMERA": "CLEAN"}.get(origin, "CLEAN"),
             "metric": origin, "metric_label": "image origin", "bar": None,
-            "summary": ORIGIN_TEXT[origin] + (f" The AI-generation detector rates the image LIKELY AI "
-                                              f"({pct(ai['probability'])}), below the level where the origin is called "
+            "summary": ORIGIN_TEXT[origin] + (f" The AI-generation detector rates the image LIKELY AI, "
+                                              "below the level where the origin is called "
                                               "AI GENERATED." if origin != "AI GENERATED" and ai
                                               and ai_label(ai["probability"]) == "LIKELY AI" else ""),
             "details": [{"label": "Origin", "value": origin},
-                        {"label": "Sensor noise AI-processing likelihood", "value": pct(p)},
-                        {"label": "Fingerprint match strength (PCE)", "value": f"{pr['pce_score']:.1f}"}],
+                        {"label": "Sensor noise looks AI-processed", "value": yes(pr["pad"] == "AI_PROCESSED")},
+                        {"label": "Matches a known camera", "value": yes(origin == "REAL CAMERA")}],
             "notes": [n for n in pr["notes"] if "phone" not in n.lower()],
             "image_caption": ("Every camera sensor leaves the same faint noise all over a photo. Each block's noise is compared "
                               "with other blocks of the same brightness; bright blocks have noise unlike the rest, as pasted or "
@@ -507,13 +480,11 @@ def build_forensic_cards(result):
         cards.append({
             "key": "castle", "title": "Steganography", "module": "CASTLE",
             "status": ("ANOMALY" if sg["probability"] >= thr + (1 - thr) / 2 else "SUSPICIOUS") if found else "CLEAN",
-            "metric": pct(sg["probability"]), "metric_label": "likelihood", "bar": sg["probability"],
+            "metric": yes(found), "metric_label": "hidden data found?", "bar": None,
             "summary": (f"Possible hidden payload. Triage: {sg['payload_type'].replace('_', ' ').lower()}."
                         if found else "No statistically significant embedding detected."),
             "details": [{"label": "Verdict", "value": sg["verdict"]},
                         {"label": "Decided by", "value": c_out.get("decision_branch", "CASTLE")},
-                        {"label": "Decision threshold", "value": pct(thr)},
-                        {"label": "CASTLE rich-model score", "value": pct(c_out.get("rich_model_probability"))},
                         {"label": "Payload class", "value": sg["payload_type"].replace("_", " ")}],
             "notes": sg["notes"],
             "image_caption": image_note,
@@ -531,12 +502,22 @@ def build_forensic_cards(result):
         cards.append({
             "key": "mexa", "title": "Metadata Integrity", "module": "MEXA",
             "status": {"HIGH": "ANOMALY", "MEDIUM": "SUSPICIOUS"}.get(sev, "CLEAN"),
-            "metric": str(n), "metric_label": "anomaly" if n == 1 else "anomalies", "bar": min(1.0, n / 5),
+            "metric": yes(n), "metric_label": "metadata problem found?", "bar": None,
             "summary": f"Severity {sev}." + (" Flags: " + ", ".join(f.replace("_", " ").lower() for f in md["anomaly_flags"])
                                               if n else " EXIF/IPTC/XMP fields are internally consistent."),
-            "details": [], "notes": [], "reliability": _reliability(fr, "mexa"), "image": None,
+            "details": [{"label": "Problems", "value": str(n)}], "notes": [], "reliability": _reliability(fr, "mexa"), "image": None,
         })
+    for c in cards:                 # module notes are written with percentages; the screen shows them without
+        c["summary"], c["notes"] = (c["summary"] if c["status"] == "OFFLINE" else plain(c["summary"])), plain_list(c["notes"])
     return cards
+
+
+# the cards that look for a problem; JPEG history and image origin describe the file and do not count
+PROBLEM_CARDS = ("editloc", "ela", "ccmad", "castle", "mexa")
+
+
+def problem_answers(cards):
+    return {c["key"]: c["metric"] for c in cards if c["key"] in PROBLEM_CARDS and c["status"] != "OFFLINE"}
 
 
 def build_metadata_table(mexa):
@@ -576,15 +557,31 @@ def _fuse(outputs, locatability, area):
     return geo, dropped
 
 
+# 417 test photos: "city sure" is right within 25 km for 32 of 38 with this rule, 33 of 39 without it; it stops a common
+# surname on a shop sign from naming one village when another place of that name scores the same
+RIVAL_KM, RIVAL_SHARE = 25, 0.8
+
+
+def _rival_far_away(c, ranked):
+    """Another place more than RIVAL_KM away scores nearly as well (two places with the same name, usually)."""
+    return any(o is not c and o.composite_score >= RIVAL_SHARE * c.composite_score
+               and haversine_km(*o.coords, *c.coords) > RIVAL_KM for o in ranked)
+
+
 def _package(geo):
-    return [{
+    out = [{
         "rank": c.rank, "lat": float(c.coords[0]), "lon": float(c.coords[1]),
         "radius_km": float(c.estimated_radius_km), "radius_text": km(c.estimated_radius_km),
-        "score": float(c.composite_score), "score_text": pct(c.composite_score),
+        "score": float(c.composite_score), "city_sure": city_sure(c.composite_score, c.evidence_chain),
+        "exact_sure": exact_sure(c.evidence_chain),
         "province": c.admin_levels.get("province"), "admin_levels": c.admin_levels,
-        "evidence": [humanize(e) for e in c.evidence_chain],
-        "contributions": [{"pipeline": k, "value": pct(v)} for k, v in c.pipeline_contributions.items()],
+        "evidence": plain_list(c.evidence_chain), "evidence_raw": list(c.evidence_chain),
+        "contributions": [{"pipeline": k, "value": yes(v > 0)} for k, v in c.pipeline_contributions.items()],
     } for c in geo.ranked_candidates]
+    for d, c in zip(out, geo.ranked_candidates):
+        if d["exact_sure"] == NO and _rival_far_away(c, geo.ranked_candidates):
+            d["city_sure"] = NO
+    return out
 
 
 def ocr_gate_mask(forensics, hw):
@@ -670,7 +667,7 @@ def run_case(image_path, settings, progress=lambda **kw: None, area=None):
             out = PipelineOutput.unavailable(name, f"{type(exc).__name__}: {exc}")
             traceback.print_exc()
         tick(stage, "done" if out.ran else "failed")
-        notes = "; ".join(humanize(n) for n in (out.notes or "").split("; ")) if out.notes else None
+        notes = plain(out.notes) if out.notes else None
         pipe_notes[name] = {"ran": out.ran, "notes": notes, "candidates": len(out.candidates)}
         return out
 
@@ -700,7 +697,7 @@ def run_case(image_path, settings, progress=lambda **kw: None, area=None):
 
     tick("fusion", "running")
     geo, dropped = _fuse(outputs, locatability, area)
-    # blue circle: the same fusion with OCR not gated by the ELA tamper mask (ELA sometimes flags real signs)
+    # blue circle: the same fusion with OCR not gated by the edited areas (a real sign can be flagged by mistake)
     geo_no_ela, same_as_ela = geo, True
     if ocr_ungated is not None and ocr_excluded:
         geo_no_ela, _ = _fuse([o if o.pipeline != "ocr" else ocr_ungated for o in outputs], locatability, area)
@@ -713,7 +710,11 @@ def run_case(image_path, settings, progress=lambda **kw: None, area=None):
     candidates = _package(geo)
     candidates_no_ela = candidates if same_as_ela else _package(geo_no_ela)
 
-    anomalies = [c for c in cards if c["status"] == "ANOMALY"]
+    answers = problem_answers(cards)
+    if answers.get("ccmad") == YES:             # a generated scene has no real place to be sure of
+        for c in candidates + candidates_no_ela:
+            c["city_sure"] = c["exact_sure"] = NO
+    problems = [k for k, a in answers.items() if a == YES]
     flags = (fr or {}).get("analyst_priority_flags", [])
     summary = forensics["image_summary"] if forensics else {"filename": os.path.basename(image_path)}
     return {
@@ -725,11 +726,14 @@ def run_case(image_path, settings, progress=lambda **kw: None, area=None):
         "forensics": {
             "available": fr is not None, "error": forensics_error,
             "score": None if fr is None else fr["overall_manipulation_score"],
-            "score_text": "—" if fr is None else pct(fr["overall_manipulation_score"]),
+            "answer": "—" if fr is None else overall(answers.values()),
+            "reasons": [c["title"] for c in cards if answers.get(c["key"]) in (YES, UNSURE)],
             "headline": None if fr is None else fr.get("headline_verdict"),
-            "score_notes": [] if fr is None else fr["score_notes"],
-            "cards": cards, "anomaly_count": len(anomalies),
-            "flags": to_jsonable(flags),
+            "score_notes": [] if fr is None else plain_list(n for n in fr["score_notes"]
+                                                                  if not n.startswith(("overall_", "ELA evidence term"))),
+            "raw": None if fr is None else to_jsonable({"evidence": fr.get("raw_evidence_terms"), "notes": fr["score_notes"]}),
+            "cards": cards, "anomaly_count": len(problems),
+            "flags": [{**f, "message": plain(f["message"])} for f in to_jsonable(flags)],
             "modules": {k: {"label": MODULE_LABELS[k], "ok": v["ok"], "seconds": v["seconds"], "error": v["error"],
                             "traceback": v.get("traceback")}
                         for k, v in (forensics or {}).get("module_status", {}).items()},
@@ -741,9 +745,9 @@ def run_case(image_path, settings, progress=lambda **kw: None, area=None):
             "no_ela_same": same_as_ela,
             "ocr_text_regions_excluded": ocr_excluded,
             "area": area, "area_text": describe_area(area), "dropped_outside_area": dropped,
-            "locatability": locatability, "locatability_text": pct(locatability),
+            "locatability": locatability, "easy_text": yes(locatability >= EASY_MIN),
             "ocr_regions_excluded": geo.tampered_region_ocr_exclusion,
             "pipelines": pipe_notes,
         },
-        "threat_count": len(anomalies) + sum(1 for f in flags if f["priority"] == "HIGH"),
+        "threat_count": len(problems),
     }
