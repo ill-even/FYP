@@ -23,10 +23,11 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-DENSE = os.path.join(ROOT, "data", "raw", "street_dense")
+SF = os.environ.get("PAKGEO_REGION") == "san_francisco"      # second region: own photos, results and index folder
+DENSE = os.path.join(ROOT, "data", "raw", "street_dense" + ("_sf" if SF else ""))
 DENSE_EMB = os.path.join(DENSE, "_megaloc")
 OLD = os.path.join(ROOT, "data", "raw", "street_city")
-OUT_IDX = os.path.join(ROOT, "data", "place_index")
+OUT_IDX = os.path.join(ROOT, "data", "place_index" + ("_sf" if SF else ""))
 RESULTS = os.path.join(ROOT, "data", "eval", "dense_megaloc_results.json")
 TOP_K = 5
 AGREE_KM = 0.25
@@ -54,7 +55,7 @@ def bundle(city, name=None):
     else:
         ids = [r["id"] for r in recs if r["city"].lower().startswith(city.lower())]
     name = name or city.lower().split("/")[0]
-    out = os.path.join(ROOT, "_prep", "colab", f"dense_{name}.zip")
+    out = os.path.join(ROOT, "_prep", "colab", f"dense_{name.replace(' ', '_')}.zip")
     n = 0
     with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED) as z:
         for i in ids:
@@ -87,7 +88,7 @@ def _load():
         meta[r["id"]] = {"id": r["id"], "lat": r["lat"], "lon": r["lon"], "city": r["city"], "province": r.get("province"),
                          "sequence": r.get("sequence"), "set": "dense"}
     old = {}
-    for l in open(os.path.join(OLD, "_listing.jsonl"), encoding="utf-8"):
+    for l in [] if SF else open(os.path.join(OLD, "_listing.jsonl"), encoding="utf-8"):
         r = json.loads(l)
         old[r["id"]] = {"id": r["id"], "lat": r["lat"], "lon": r["lon"], "city": r["city"], "province": r.get("province"),
                         "sequence": r.get("sequence"), "set": "old"}
@@ -166,7 +167,7 @@ def evaluate(n_queries=1500, only_city=None):
                              "right_1km_pct": round(100 * (err[m] <= 1).mean(), 1) if m.any() else None})
     out["queries_detail"] = res
     out["query_city"] = only_city or "all"
-    json.dump(out, open(RESULTS if only_city is None else RESULTS.replace(".json", f"_{only_city.split('/')[0].lower()}.json"),
+    json.dump(out, open(RESULTS if only_city is None else RESULTS.replace(".json", f"_{only_city.split('/')[0].lower().replace(' ', '_')}.json"),
                         "w", encoding="utf-8"), indent=1)
     for b in out["bands"]:
         print("  band", b)

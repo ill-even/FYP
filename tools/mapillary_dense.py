@@ -1,4 +1,4 @@
-﻿"""Dense street-photo set for exact-spot matching (MegaLoc, pakgeo/pipeline3/place_recognition.py).
+"""Dense street-photo set for exact-spot matching (MegaLoc, pakgeo/pipeline3/place_recognition.py).
 
 The MegaLoc pilot (tools/pilot_megaloc.py) found the method about 3x better than GeoCLIP but the data too thin: 256 px
 thumbnails, one photo per ~150 m, so the only other photo of a spot often faced the other way. Here, for each city:
@@ -11,6 +11,11 @@ Photos of the geolocation test set are left out. Downloading stops when the disk
     python tools/mapillary_dense.py list        list photos per tile (resumable)
     python tools/mapillary_dense.py select      choose the photos to keep -> _selected.jsonl, prints counts and size
     python tools/mapillary_dense.py download    fetch the selected photos (resumable)
+
+Second region (the panel's "show it works in another country"): set PAKGEO_REGION=san_francisco. It has its own folder,
+so nothing mixes with Pakistan. San Francisco holds millions of photos, so every 0.002 degree box (~200 m) is listed once
+(at most 2,000 photos) instead of being split until complete, and a random MAX_PHOTOS of the selected photos are kept, the
+same number as Karachi's 25,916, so the comparison is about coverage and not about a bigger database.
 
 Token: MLY_TOKEN environment variable, or .secrets/mapillary_token (gitignored). It is never printed or logged.
 """
@@ -28,10 +33,6 @@ if os.name == "nt":
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "raw", "street_dense")
-LISTING = os.path.join(OUT, "_listing.jsonl")
-TILES_DONE = os.path.join(OUT, "_tiles_done.txt")
-SELECTED = os.path.join(OUT, "_selected.jsonl")
-IMG_DIR = os.path.join(OUT, "img")
 TILE = 0.01            # degrees (~1.1 km)
 CELL = 0.0003          # ~30 m
 HEADINGS = 4
@@ -51,6 +52,18 @@ CITIES = {  # name: (lat_min, lat_max, lon_min, lon_max, province)
     "Gujranwala": (32.10, 32.22, 74.12, 74.25, "Punjab"),
     "Sialkot": (32.46, 32.54, 74.48, 74.57, "Punjab"),
 }
+MAX_PHOTOS, SPLIT = None, True
+REGION = os.environ.get("PAKGEO_REGION", "pakistan")
+if REGION == "san_francisco":
+    OUT = os.path.join(ROOT, "data", "raw", "street_dense_sf")
+    CITIES = {"San Francisco": (37.705, 37.813, -122.517, -122.355, "California")}
+    TILE, MAX_PHOTOS, SPLIT = 0.002, 25916, False
+elif REGION != "pakistan":
+    raise SystemExit(f"unknown PAKGEO_REGION {REGION!r}")
+LISTING = os.path.join(OUT, "_listing.jsonl")
+TILES_DONE = os.path.join(OUT, "_tiles_done.txt")
+SELECTED = os.path.join(OUT, "_selected.jsonl")
+IMG_DIR = os.path.join(OUT, "img")
 PRIORITY = ["Karachi", "Lahore", "Faisalabad", "Gujranwala", "Sialkot", "Islamabad/Rawalpindi", "Multan",
             "Peshawar", "Hyderabad", "Quetta"]   # download order
 
@@ -103,7 +116,7 @@ def _list_box(token, la, lo, size, depth=0):
     data = _get({"access_token": token, "bbox": f"{lo},{la},{lo + size},{la + size}", "limit": 2000, "fields": FIELDS})
     if data is None:
         return None
-    if len(data) >= 2000 and depth < 4:
+    if len(data) >= 2000 and depth < 4 and SPLIT:
         out, h = [], size / 2
         for dla in (0, h):
             for dlo in (0, h):
@@ -123,7 +136,7 @@ def list_photos():
     skip = _test_ids()
     print(f"{len(pending)} tiles to list", flush=True)
     t0, n = time.time(), 0
-    with open(LISTING, "a", encoding="utf-8") as out, open(TILES_DONE, "a") as td, ThreadPoolExecutor(4) as ex:
+    with open(LISTING, "a", encoding="utf-8") as out, open(TILES_DONE, "a") as td, ThreadPoolExecutor(4 if SPLIT else 12) as ex:
         futs = ex.map(lambda t: _list_box(token, t[2], t[3], TILE), pending)
         for k, ((city, prov, la, lo), data) in enumerate(zip(pending, futs)):
             if data is None:
@@ -156,6 +169,10 @@ def select():
         if cur is None or (r.get("captured_at") or 0) > (cur.get("captured_at") or 0):
             best[key] = r
     rows = list({r["id"]: r for r in best.values()}.values())
+    if MAX_PHOTOS and len(rows) > MAX_PHOTOS:
+        import random
+        print(f"{len(rows)} photos after the one-per-cell rule, keeping a random {MAX_PHOTOS}")
+        rows = random.Random(20261230).sample(rows, MAX_PHOTOS)
     with open(SELECTED, "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
