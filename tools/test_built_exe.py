@@ -2,7 +2,8 @@
 result with the same analysis run from source (desktop.engine.run_case). Equal results mean the exe carries the
 current code. Writes data/eval/built_exe_test.json.
 
-    python tools/test_built_exe.py
+    python tools/test_built_exe.py             all files
+    python tools/test_built_exe.py Empress     only files whose label has this word, added to the saved results
 """
 import json
 import os
@@ -48,8 +49,12 @@ def strip_times(x):
 def main():
     from desktop import config, engine
     settings = config.load_settings()
+    only = sys.argv[1].lower() if len(sys.argv) > 1 else ""
+    saved = os.path.join(ROOT, "data", "eval", "built_exe_test.json")
     results = []
-    for label, rel in FILES:
+    for n, (label, rel) in enumerate(FILES, 1):
+        if only not in label.lower():
+            continue
         path = os.path.join(ROOT, rel)
         if os.path.exists(OUT):
             os.remove(OUT)
@@ -67,10 +72,13 @@ def main():
                         "exe_returncode": p.returncode})
         print(results[-1], flush=True)
         if exe is not None:
-            shutil.copy(OUT, os.path.join(ROOT, "data", "eval", f"built_exe_selftest_{len(results)}.json"))
+            shutil.copy(OUT, os.path.join(ROOT, "data", "eval", f"built_exe_selftest_{n}.json"))
         if not same and exe is not None:
             print("  DIFF exe vs source:", json.dumps(strip_times(exe))[:600], "\n  vs", json.dumps(strip_times(src))[:600])
-    with open(os.path.join(ROOT, "data", "eval", "built_exe_test.json"), "w", encoding="utf-8") as f:
+    if only and os.path.exists(saved):
+        done = {r["case"] for r in results}
+        results = [r for r in json.load(open(saved, encoding="utf-8")) if r["case"] not in done] + results
+    with open(saved, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=1)
 
 
